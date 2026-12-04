@@ -251,9 +251,65 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["workout_sessions"]["Insert"]>;
         Relationships: Relationship[];
       };
+      dashboard_share_invites: {
+        Row: {
+          id: string;
+          owner_id: string;
+          recipient_email: string;
+          relationship: "family" | "clinician";
+          token_hash: string;
+          created_at: string;
+          invite_expires_at: string;
+          access_duration_days: number;
+          accepted_by: string | null;
+          accepted_at: string | null;
+          revoked_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          owner_id: string;
+          recipient_email: string;
+          relationship: "family" | "clinician";
+          token_hash: string;
+          created_at?: string;
+          invite_expires_at: string;
+          access_duration_days: number;
+          accepted_by?: null;
+          accepted_at?: null;
+          revoked_at?: null;
+        };
+        Update: never;
+        Relationships: Relationship[];
+      };
+      dashboard_shares: {
+        Row: {
+          id: string;
+          owner_id: string;
+          viewer_id: string;
+          owner_label: string;
+          viewer_email: string;
+          relationship: "family" | "clinician";
+          accepted_at: string;
+          access_expires_at: string;
+          revoked_at: string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: Relationship[];
+      };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      preview_dashboard_share: { Args: { p_token_hash: string }; Returns: Json };
+      accept_dashboard_share: { Args: { p_token_hash: string }; Returns: string | null };
+      revoke_dashboard_share: { Args: { p_share_id: string }; Returns: boolean };
+      leave_dashboard_share: { Args: { p_share_id: string }; Returns: boolean };
+      revoke_dashboard_invite: { Args: { p_invite_id: string }; Returns: boolean };
+      shared_weekly_stress: {
+        Args: { p_share_id: string };
+        Returns: { day: string; reading_count: number; stressed_count: number }[];
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };
