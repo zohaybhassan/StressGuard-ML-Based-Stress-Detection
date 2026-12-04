@@ -26,6 +26,7 @@ class MainActivity : AppCompatActivity() {
         }
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        PendingInviteStore.capture(this, intent?.data)
 
         // Without configuration there is no session to wait for; let LoginActivity explain.
         if (!SupabaseConfig.isBackendConfigured) {

@@ -17,6 +17,7 @@ object SessionManager {
     private const val KEY_ALERTS_MUTED_UNTIL = "alerts_muted_until"
     private const val KEY_WORKOUT_MODE_UNTIL = "workout_mode_until"
     private const val KEY_HISTORY_RESTORED_AT = "history_restored_at"
+    private const val KEY_VIEWER_HOME = "viewer_home"
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
 
@@ -26,6 +27,12 @@ object SessionManager {
 
     fun isProfileComplete(context: Context): Boolean =
         prefs(context).getBoolean(KEY_IS_PROFILE_COMPLETE, false)
+
+    fun setViewerHome(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_VIEWER_HOME, enabled).apply()
+    }
+
+    fun isViewerHome(context: Context): Boolean = prefs(context).getBoolean(KEY_VIEWER_HOME, false)
 
     fun saveProfile(
         context: Context,

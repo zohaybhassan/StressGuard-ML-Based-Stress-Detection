@@ -31,6 +31,11 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.StressGuard">
+        <activity android:name=".UseChoiceActivity" android:exported="false" />
+        <activity android:name=".SharingActivity" android:exported="false" />
+        <activity android:name=".CreateShareInviteActivity" android:exported="false" />
+        <activity android:name=".ShareInviteActivity" android:exported="false" />
+        <activity android:name=".SharedDashboardActivity" android:exported="false" />
         <activity
             android:name=".ProfileSetupActivity"
             android:exported="false" />
@@ -87,6 +92,12 @@
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="stressguard-web.vercel.app" android:pathPrefix="/invite/" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
