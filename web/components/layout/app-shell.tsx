@@ -6,6 +6,7 @@ import {
   ClockCounterClockwise,
   GearSix,
   House,
+  UsersThree,
 } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -20,6 +21,7 @@ const navigation = [
   { href: "/dashboard", label: "Dashboard", icon: House },
   { href: "/trends", label: "Trends", icon: ChartLineUp },
   { href: "/history", label: "History", icon: ClockCounterClockwise },
+  { href: "/sharing", label: "Sharing", icon: UsersThree },
   { href: "/settings", label: "Settings", icon: GearSix },
 ];
 
