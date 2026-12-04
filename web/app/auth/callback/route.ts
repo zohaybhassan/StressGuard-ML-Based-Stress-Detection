@@ -84,7 +84,7 @@ export async function GET(request: NextRequest) {
       .maybeSingle();
 
     if (profile?.password_set === false && !hasExternalAuthProvider(user)) {
-      return appRedirect("/auth?mode=set-password");
+      return appRedirect(`/auth?mode=set-password&next=${encodeURIComponent(next)}`);
     }
   }
 

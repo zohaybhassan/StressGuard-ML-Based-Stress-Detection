@@ -15,7 +15,7 @@ import { redirect } from "next/navigation";
 
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { getPasswordGate } from "@/lib/auth/password-gate";
-import { authMode } from "@/lib/auth/redirects";
+import { authMode, safeNextPath } from "@/lib/auth/redirects";
 import { PASSWORD_RECOVERY_COOKIE } from "@/lib/auth/session-cookies";
 
 import { AuthForm } from "./auth-form";
@@ -27,6 +27,7 @@ type AuthPageProps = {
     mode?: string | string[];
     reason?: string | string[];
     status?: string | string[];
+    next?: string | string[];
   }>;
 };
 
@@ -75,6 +76,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
   const reason = first(params.reason);
   const error = first(params.error);
   const status = first(params.status);
+  const nextPath = safeNextPath(first(params.next));
   let mode = authMode(first(params.mode));
   const gate = await getPasswordGate();
   const cookieStore = await cookies();
@@ -87,7 +89,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
   } else if (gate.user && status === "verified") {
     // Show confirmation feedback once before the user enters the portal.
   } else if (gate.user) {
-    redirect("/dashboard");
+    redirect(nextPath);
   }
 
   const missingSetupSession = !gate.user && mode === "set-password";
@@ -205,8 +207,8 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
               </span>
               <h1>Email confirmed</h1>
               <p>Your StressGuard account is ready. Continue to your private portal.</p>
-              <Link className={styles.primaryButton} href="/dashboard">
-                Continue to dashboard <ArrowRight size={18} aria-hidden />
+              <Link className={styles.primaryButton} href={nextPath}>
+                Continue <ArrowRight size={18} aria-hidden />
               </Link>
             </div>
           ) : (
@@ -216,6 +218,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
               notice={notice}
               sessionAvailable={Boolean(gate.user) && (mode !== "reset" || recoveryActive)}
               userEmail={gate.user?.email}
+              nextPath={nextPath}
             />
           )}
         </div>
