@@ -36,6 +36,9 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<View>(R.id.settingNotifications).setOnClickListener {
             startActivity(Intent(this, MuteAlertsActivity::class.java))
         }
+        findViewById<View>(R.id.settingSharing).setOnClickListener {
+            startActivity(Intent(this, SharingActivity::class.java))
+        }
         findViewById<TextView>(R.id.tvSettingsVersion).text = getString(
             R.string.settings_version,
             BuildConfig.VERSION_NAME,

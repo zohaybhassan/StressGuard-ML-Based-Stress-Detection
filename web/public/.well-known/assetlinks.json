@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.example.stressguard",
+      "sha256_cert_fingerprints": [
+        "5F:7B:D8:98:6D:C3:1B:4B:10:8A:1B:34:CF:22:6B:FF:AF:AC:D3:1A:F0:FE:84:B2:21:80:C5:30:80:C0:3B:00"
+      ]
+    }
+  }
+]

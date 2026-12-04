@@ -111,7 +111,10 @@
     <string name="settings_checklist">Health checklist</string>
     <string name="settings_health_connect">Health Connect access</string>
     <string name="settings_notifications">Stress alert controls</string>
-    <string name="settings_privacy_summary">Stress predictions run on this phone. Health Connect access is read-only. Stress history, completed alert feedback and checklist data sync only to your signed-in account; the assistant shares the latest vitals with its AI service when you send a message.</string>
+    <string name="settings_sharing">Share dashboard</string>
+    <string name="settings_sharing_detail">Invite someone you trust to view your synced history</string>
+    <string name="settings_sharing_browser_unavailable">No browser is available to open sharing.</string>
+    <string name="settings_privacy_summary">Stress predictions run on this phone. Health Connect access is read-only. Stress history, completed alert feedback and checklist data sync to your account. People you invite can see the stress readings and alerts you share until access ends or you revoke it. The assistant shares the latest vitals with its AI service when you send a message.</string>
     <string name="settings_version">StressGuard %1$s</string>
 
     <!-- Alert feedback and temporary mute -->

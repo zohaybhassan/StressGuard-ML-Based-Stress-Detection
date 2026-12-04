@@ -311,7 +311,7 @@
     z-index: 20;
     inset: auto 0 0 0;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     padding: 0.45rem max(0.5rem, env(safe-area-inset-right)) max(0.45rem, env(safe-area-inset-bottom))
       max(0.5rem, env(safe-area-inset-left));
     border-top: 1px solid var(--protected-sidebar-border);

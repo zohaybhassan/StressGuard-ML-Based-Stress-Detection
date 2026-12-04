@@ -1,0 +1,83 @@
+.page { display: grid; gap: 1.25rem; max-width: 76rem; margin-inline: auto; color: var(--protected-text); }
+.page h1 { margin: 0; font-size: clamp(1.65rem, 3vw, 2.35rem); letter-spacing: -0.03em; }
+.page h2 { margin: 0; font-size: 1.14rem; letter-spacing: -0.02em; }
+.page p { line-height: 1.55; }
+.invitePanel, .acceptPanel, .latestPanel, .trendPanel, .alertPanel, .listPanel {
+  min-width: 0; padding: clamp(1.1rem, 2.1vw, 1.6rem);
+  border: 1px solid var(--protected-card-border); border-radius: var(--radius-card);
+  background: var(--protected-card-bg);
+}
+.invitePanel { display: grid; gap: 1rem; }
+.acceptPanel { display: grid; gap: 1rem; border-color: var(--protected-accent); background: var(--protected-accent-softer); }
+.panelHeading { display: flex; align-items: flex-start; gap: 0.9rem; }
+.panelHeading p, .trendPanel > p, .sharedHeader p { margin: 0.3rem 0 0; color: var(--protected-text-secondary); font-size: 0.91rem; }
+.panelIcon { display: grid; flex: 0 0 auto; width: 2.65rem; height: 2.65rem; place-items: center; border-radius: 0.75rem; color: var(--protected-accent-deep); background: var(--protected-accent-soft); }
+.inviteForm { display: grid; gap: 0.85rem; max-width: 46rem; }
+.inviteForm label, .linkResult label { display: grid; gap: 0.4rem; color: var(--protected-text-secondary); font-size: 0.85rem; font-weight: 700; }
+.inviteForm input, .inviteForm select, .linkResult input {
+  width: 100%; min-width: 0; min-height: 2.9rem; padding: 0.65rem 0.8rem;
+  border: 1px solid var(--protected-border-strong); border-radius: 0.65rem;
+  color: var(--protected-text); background: var(--protected-surface); font: inherit; font-weight: 500;
+}
+.formRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+.helper { margin: 0; max-width: 70ch; color: var(--protected-text-secondary); font-size: 0.85rem; }
+.primaryButton, .copyRow button {
+  display: inline-flex; width: fit-content; min-height: 2.8rem; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.65rem 1rem; border: 0; border-radius: 0.65rem;
+  color: #fff; background: var(--protected-accent-strong); font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+}
+.primaryButton:hover:not(:disabled), .copyRow button:hover { background: var(--protected-accent-deep); }
+.primaryButton:disabled { opacity: 0.6; cursor: wait; }
+.linkResult { display: grid; gap: 0.45rem; padding-top: 1rem; border-top: 1px solid var(--protected-card-border); }
+.linkResult small { color: var(--protected-text-secondary); }
+.copyRow { display: flex; gap: 0.55rem; }
+.copyRow input { flex: 1 1 auto; }
+.copyRow button { flex: 0 0 auto; }
+.success, .error { margin: 0; padding: 0.75rem 0.9rem; border-radius: 0.65rem; font-size: 0.86rem; }
+.success { color: var(--protected-accent-deep); background: var(--protected-accent-softer); }
+.error { color: var(--surface-danger-light-foreground); background: var(--surface-danger-light); }
+.listGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.listPanel { display: grid; align-content: start; gap: 0.8rem; }
+.listPanel h2 { display: flex; align-items: center; gap: 0.5rem; }
+.peopleList { display: grid; gap: 0; padding: 0; margin: 0; list-style: none; }
+.peopleList li { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; min-width: 0; padding: 0.85rem 0; border-top: 1px solid var(--protected-card-border); }
+.peopleList li > div { display: grid; gap: 0.25rem; min-width: 0; }
+.peopleList strong { overflow-wrap: anywhere; font-size: 0.9rem; }
+.peopleList span { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--protected-text-secondary); font-size: 0.78rem; }
+.peopleList button, .quietButton { min-height: 2.5rem; padding: 0.45rem 0.75rem; border: 1px solid var(--protected-border-strong); border-radius: 0.6rem; color: var(--protected-text); background: var(--protected-surface); font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.peopleList button:hover, .quietButton:hover { border-color: var(--color-danger); color: var(--surface-danger-light-foreground); background: var(--surface-danger-light); }
+.openLink, .backLink { display: inline-flex; width: fit-content; align-items: center; gap: 0.35rem; color: var(--protected-accent-deep); font-size: 0.88rem; font-weight: 700; text-decoration: none; }
+.openLink:hover, .backLink:hover { text-decoration: underline; text-underline-offset: 0.2rem; }
+.empty { margin: 0; color: var(--protected-text-secondary); font-size: 0.88rem; }
+.sharedHeader { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; }
+.readingHeadline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.7rem; margin-top: 1.3rem; }
+.readingHeadline strong { font-size: clamp(1.2rem, 2.4vw, 1.8rem); letter-spacing: -0.02em; }
+.calm { color: var(--protected-accent-deep); }
+.elevated { color: var(--surface-danger-light-foreground); }
+.readingHeadline span { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--protected-text-secondary); font-size: 0.78rem; }
+.metricRow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; margin-top: 1.2rem; }
+.metricRow > div { display: grid; gap: 0.25rem; padding: 0.85rem; border-radius: 0.7rem; color: var(--protected-text-secondary); background: var(--protected-surface-muted); }
+.metricRow span { font-size: 0.78rem; }
+.metricRow strong { color: var(--protected-text); font-size: 1.12rem; }
+.caution { margin: 0.9rem 0 0; color: var(--surface-warning-light-foreground); font-size: 0.82rem; }
+.trendPanel, .alertPanel { display: grid; gap: 0.85rem; }
+.trendList { display: grid; gap: 0.7rem; margin-top: 0.3rem; }
+.trendDay { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr) 8.5rem; align-items: center; gap: 0.8rem; font-size: 0.8rem; }
+.trendDay > span { color: var(--protected-text-secondary); }
+.trendDay strong { text-align: right; font-size: 0.77rem; font-weight: 650; }
+.trendTrack { height: 0.65rem; border-radius: 1rem; background: var(--protected-surface-muted); overflow: hidden; }
+.trendTrack span { display: block; height: 100%; border-radius: inherit; background: var(--protected-accent); }
+.alertPanel ul { display: grid; gap: 0.55rem; margin: 0; padding-left: 1.25rem; font-size: 0.86rem; }
+.wellnessNote { margin: 0; max-width: 72ch; color: var(--protected-text-secondary); font-size: 0.81rem; }
+.page :is(button, input, select, a):focus-visible { outline: 3px solid var(--protected-accent-strong); outline-offset: 2px; }
+@media (max-width: 720px) {
+  .listGrid, .formRow { grid-template-columns: 1fr; }
+  .sharedHeader { flex-direction: column; }
+  .trendDay { grid-template-columns: 3.4rem minmax(0, 1fr); }
+  .trendDay strong { grid-column: 2; text-align: left; }
+}
+@media (max-width: 460px) {
+  .copyRow, .peopleList li { align-items: stretch; flex-direction: column; }
+  .metricRow { grid-template-columns: 1fr; }
+  .copyRow button { width: 100%; }
+}

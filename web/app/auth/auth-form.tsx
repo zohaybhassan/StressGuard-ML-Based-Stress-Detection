@@ -34,12 +34,13 @@ type AuthFormProps = {
   notice?: { message: string; tone: "error" | "info" | "success" };
   sessionAvailable: boolean;
   userEmail?: string;
+  nextPath: string;
 };
 
 const copy: Record<AuthMode, { title: string; description: string; submit: string; pending: string }> = {
   "sign-in": {
     title: "Welcome back",
-    description: "Sign in to continue to your StressGuard dashboard.",
+    description: "Sign in to continue to StressGuard.",
     submit: "Sign in",
     pending: "Signing in...",
   },
@@ -150,7 +151,7 @@ function StatusMessage({ state }: { state: AuthActionState }) {
   );
 }
 
-export function AuthForm({ configured, mode, notice, sessionAvailable, userEmail }: AuthFormProps) {
+export function AuthForm({ configured, mode, notice, sessionAvailable, userEmail, nextPath }: AuthFormProps) {
   const action =
     mode === "register"
       ? registerAction
@@ -173,7 +174,9 @@ export function AuthForm({ configured, mode, notice, sessionAvailable, userEmail
           {mode === "set-password" ? "One final step" : "StressGuard account"}
         </p>
         <h1>{details.title}</h1>
-        <p>{details.description}</p>
+        <p>{nextPath.startsWith("/invite/") && (mode === "sign-in" || mode === "register")
+          ? "Use the email address named in your dashboard invitation."
+          : details.description}</p>
         {mode === "set-password" && userEmail ? (
           <span className={styles.accountEmail}>{userEmail}</span>
         ) : null}
@@ -204,6 +207,7 @@ export function AuthForm({ configured, mode, notice, sessionAvailable, userEmail
       ) : (
         <>
           <form action={formAction} className={styles.form} noValidate>
+            <input name="next" type="hidden" value={nextPath} />
             {(mode === "sign-in" || mode === "register" || mode === "forgot") && (
               <div className={styles.fieldGroup}>
                 <label htmlFor="auth-email">Email address</label>
@@ -261,6 +265,7 @@ export function AuthForm({ configured, mode, notice, sessionAvailable, userEmail
                 <span>or continue with</span>
               </div>
               <form action={startGoogleOAuthAction}>
+                <input name="next" type="hidden" value={nextPath} />
                 <button className={styles.googleButton} disabled={!configured} type="submit">
                   <GoogleLogo size={20} weight="bold" aria-hidden />
                   Continue with Google
@@ -273,12 +278,12 @@ export function AuthForm({ configured, mode, notice, sessionAvailable, userEmail
 
       {!unavailable && mode === "sign-in" && (
         <p className={styles.switchMode}>
-          New to StressGuard? <Link href="/auth?mode=register">Create an account</Link>
+          New to StressGuard? <Link href={`/auth?mode=register&next=${encodeURIComponent(nextPath)}`}>Create an account</Link>
         </p>
       )}
       {!unavailable && mode === "register" && (
         <p className={styles.switchMode}>
-          Already have an account? <Link href="/auth">Sign in</Link>
+          Already have an account? <Link href={`/auth?next=${encodeURIComponent(nextPath)}`}>Sign in</Link>
         </p>
       )}
       {(mode === "forgot" || (mode === "reset" && !sessionAvailable)) && (

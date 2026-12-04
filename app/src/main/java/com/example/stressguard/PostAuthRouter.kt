@@ -6,6 +6,8 @@ import com.example.stressguard.data.AuthRepository
 import com.example.stressguard.data.LocalUserData
 import com.example.stressguard.data.ProfileRepository
 import com.example.stressguard.data.PredictionHistoryRepository
+import com.example.stressguard.data.SharingRepository
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Where a signed-in user should go next.
@@ -32,11 +34,18 @@ object PostAuthRouter {
 
         if (!hasPassword(context)) return SetPasswordActivity::class.java
 
+        if (PendingInviteStore.get(context) != null) return ShareInviteActivity::class.java
+
         // No local profile usually means a reinstall rather than a new user, so recover it from
         // the backend before asking them to fill the form in again.
         val hasProfile = ProfileRepository.ensureLocalProfile(context)
         if (hasProfile) PredictionHistoryRepository.ensureRecentLocal(context)
-        return if (hasProfile) HomeDashboardActivity::class.java else ProfileSetupActivity::class.java
+        if (hasProfile) return HomeDashboardActivity::class.java
+        if (SessionManager.isViewerHome(context)) return SharingActivity::class.java
+        val hasShare = withTimeoutOrNull(5_000) {
+            runCatching { SharingRepository.hasActiveReceivedShare() }.getOrDefault(false)
+        } ?: false
+        return if (hasShare) SharingActivity::class.java else UseChoiceActivity::class.java
     }
 
     /**

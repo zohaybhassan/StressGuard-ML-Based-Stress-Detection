@@ -135,7 +135,7 @@ export function SettingsForms({ displayName, email, hasPassword, usesGoogle = fa
           <span className={styles.icon}><ShieldCheck size={23} aria-hidden /></span>
           <div>
             <h2 id="privacy-heading">Privacy & your data</h2>
-            <p>Your dashboard reads records stored for this signed-in account. It does not show another account’s readings.</p>
+            <p>Your dashboard shows records for your signed-in account. Sharing lets people you invite view your synced stress readings and alerts until access ends or you revoke it.</p>
           </div>
         </div>
         <div className={styles.privacyActions}>
@@ -144,6 +144,13 @@ export function SettingsForms({ displayName, email, hasPassword, usesGoogle = fa
             <span>Open your synchronized readings and request a CSV export.</span>
           </div>
           <Link href="/history">Open history <ArrowUpRight size={17} aria-hidden /></Link>
+        </div>
+        <div className={styles.privacyActions}>
+          <div>
+            <strong>Share your dashboard</strong>
+            <span>Invite a trusted person to view your synced wellness history, or revoke their access.</span>
+          </div>
+          <Link href="/sharing">Manage sharing <ArrowUpRight size={17} aria-hidden /></Link>
         </div>
       </section>
     </div>

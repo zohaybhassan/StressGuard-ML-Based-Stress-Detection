@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
 
 import { friendlyAuthError } from "@/lib/auth/errors";
-import { callbackUrl } from "@/lib/auth/redirects";
+import { callbackUrl, safeNextPath } from "@/lib/auth/redirects";
 import {
   isSupabaseAuthCookie,
   PASSWORD_RECOVERY_COOKIE,
@@ -52,7 +52,7 @@ export async function signInAction(
     return { status: "error", message: friendlyAuthError(error as Error) };
   }
 
-  redirect("/dashboard");
+  redirect(safeNextPath(formValue(formData, "next")));
 }
 
 export async function registerAction(
@@ -74,7 +74,7 @@ export async function registerAction(
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
-        emailRedirectTo: callbackUrl("/auth?status=verified"),
+        emailRedirectTo: callbackUrl(safeNextPath(formValue(formData, "next"))),
       },
     });
 
@@ -90,10 +90,10 @@ export async function registerAction(
     return { status: "error", message: friendlyAuthError(error as Error) };
   }
 
-  redirect("/dashboard");
+  redirect(safeNextPath(formValue(formData, "next")));
 }
 
-export async function startGoogleOAuthAction() {
+export async function startGoogleOAuthAction(formData: FormData) {
   const supabase = await createSupabaseServerClient();
   if (!supabase) redirect("/auth?reason=configuration");
 
@@ -102,7 +102,7 @@ export async function startGoogleOAuthAction() {
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: callbackUrl("/dashboard"),
+        redirectTo: callbackUrl(safeNextPath(formValue(formData, "next"))),
       },
     });
     if (!error) providerUrl = data.url;
@@ -223,7 +223,7 @@ export async function setGooglePasswordAction(
   _previous: AuthActionState,
   formData: FormData,
 ) {
-  return savePassword(formData, "/dashboard");
+  return savePassword(formData, safeNextPath(formValue(formData, "next")));
 }
 
 export async function signOutAction() {
