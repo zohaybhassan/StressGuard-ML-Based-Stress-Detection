@@ -134,7 +134,7 @@ object AuthRepository {
             }
             val user = SupabaseProvider.auth.currentUserOrNull()
                 ?: return SignInResult.Failed("Signed in but no user was returned")
-            Log.i(TAG, "signed in as ${user.email ?: user.id}")
+            Log.i(TAG, "sign-in completed")
             SignInResult.Success(user)
         } catch (error: Exception) {
             Log.w(TAG, "email sign-in refused", error)
@@ -162,10 +162,10 @@ object AuthRepository {
             // signUpWith returns a user either way; only a session means they are actually in.
             val user = SupabaseProvider.auth.currentUserOrNull()
             if (user == null) {
-                Log.i(TAG, "account created for $address, awaiting email confirmation")
+                Log.i(TAG, "awaiting email confirmation")
                 SignInResult.ConfirmationEmailSent(address)
             } else {
-                Log.i(TAG, "registered and signed in as ${user.email ?: user.id}")
+                Log.i(TAG, "registration completed")
                 SignInResult.Success(user)
             }
         } catch (error: Exception) {
@@ -245,7 +245,7 @@ object AuthRepository {
             }
             val user = SupabaseProvider.auth.currentUserOrNull()
                 ?: return SignInResult.Failed("Supabase accepted the token but returned no user")
-            Log.i(TAG, "signed in as ${user.email ?: user.id}")
+            Log.i(TAG, "sign-in completed")
             SignInResult.Success(user)
         } catch (error: Exception) {
             Log.e(TAG, "Supabase rejected the Google ID token", error)
@@ -277,7 +277,7 @@ object AuthRepository {
             // Recorded server-side so the app stops asking on every device, not just this one.
             ProfileRepository.markPasswordSet()
             SessionManager.markPasswordSet(context)
-            Log.i(TAG, "password set for ${currentUser?.email ?: currentUser?.id}")
+            Log.i(TAG, "password updated")
             null
         } catch (error: Exception) {
             Log.w(TAG, "could not set the password", error)
