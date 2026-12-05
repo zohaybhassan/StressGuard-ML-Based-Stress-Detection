@@ -4,6 +4,9 @@ import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.jan.supabase.auth.SettingsSessionManager
+import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.auth.user.UserSession
 import com.russhwolf.settings.SharedPreferencesSettings
 import kotlinx.coroutines.runBlocking
@@ -30,6 +33,7 @@ class EncryptedSessionManagerTest {
     )
 
     @Before fun prepare() {
+        SecurityTestSupport.startForeground()
         // Refuse to execute a test that could erase real app data.
         check(context.packageName.endsWith(".securitytest")) { "Use -PsecurityTestBuild=true" }
         clean()
@@ -70,6 +74,22 @@ class EncryptedSessionManagerTest {
         assertFalse(legacy.contains(manager.sessionKey))
         assertEquals("keep-me", legacy.getString("unrelated", null))
         assertEquals("dummy-refresh-token", manager().loadSession()!!.refreshToken)
+    }
+
+    @Test fun migrationKeyMatchesTheActualSdkClientDefault() = runBlocking {
+        val client = createSupabaseClient(url, "dummy-publishable-key") {
+            install(Auth) {
+                autoLoadFromStorage = false
+                autoSaveToStorage = false
+                alwaysAutoRefresh = false
+            }
+        }
+        try {
+            client.auth.sessionManager.saveSession(session())
+            assertTrue(legacy.contains(manager().sessionKey))
+            assertEquals("dummy-access-token", manager().loadSession()!!.accessToken)
+            assertFalse(legacy.contains(manager().sessionKey))
+        } finally { client.close() }
     }
 
     @Test fun migratesOlderDefaultSdkKey() = runBlocking {

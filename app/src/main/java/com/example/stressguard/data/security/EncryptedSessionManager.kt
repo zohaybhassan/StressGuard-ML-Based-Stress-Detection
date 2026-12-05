@@ -17,8 +17,8 @@ internal class EncryptedSessionManager(
 ) : SessionManager {
     private val encrypted = context.getSharedPreferences(storageName, Context.MODE_PRIVATE)
     private val legacy = context.getSharedPreferences("${context.packageName}_preferences", Context.MODE_PRIVATE)
-    // Exact key format used by the pinned SDK's createDefaultSettingsKey, not the hostname alone.
-    internal val sessionKey = "sb-${supabaseUrl.removeSuffix("/").replace('/', '-').replace('.', '-')}-session"
+    // The pinned SDK strips the scheme before applying createDefaultSettingsKey.
+    internal val sessionKey = "sb-${supabaseUrl.substringAfter("://").removeSuffix("/").replace('/', '-').replace('.', '-')}-session"
     private val cipher = KeystoreStringCipher(keyAlias)
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 

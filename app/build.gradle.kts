@@ -78,6 +78,11 @@ android {
     // version and run the real migration against it. Without this on the test classpath a
     // migration can only be verified by hand on a device.
     sourceSets.getByName("androidTest").assets.srcDir(layout.projectDirectory.dir("schemas"))
+    sourceSets.getByName("main").java.srcDir(rootProject.file("shared/src/main/java"))
+    if (providers.gradleProperty("securityTestBuild").orNull == "true") {
+        sourceSets.getByName("debug").java.srcDir("src/securityTest/java")
+        sourceSets.getByName("debug").manifest.srcFile("src/securityTest/AndroidManifest.xml")
+    }
 
     buildTypes {
         debug {

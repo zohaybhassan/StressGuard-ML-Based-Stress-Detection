@@ -22,6 +22,7 @@ class EncryptedProfileStoreTest {
     private fun store() = EncryptedProfileStore(context, legacyName, secureName, alias)
 
     @Before fun prepare() {
+        SecurityTestSupport.startForeground()
         check(context.packageName.endsWith(".securitytest")) { "Use -PsecurityTestBuild=true" }
         clean()
     }
