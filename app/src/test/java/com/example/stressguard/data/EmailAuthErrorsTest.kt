@@ -4,6 +4,17 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class EmailAuthErrorsTest {
+    @Test fun accountExistenceAndConfirmationErrorsAreIndistinguishable() {
+        val errors = listOf("already registered", "already been registered", "user already exists",
+            "invalid login credentials", "invalid_credentials", "email not confirmed")
+        for (signingUp in listOf(true, false)) {
+            errors.forEach {
+                assertEquals("Could not authenticate. Check your details and, if needed, confirm your email.",
+                    EmailAuthErrors.describe(it, signingUp))
+            }
+        }
+    }
+
     @Test fun unknownBackendDetailsNeverReachTheUi() {
         listOf(null, "", "SQL private_table failed: token=secret", "PostgREST 500 trace=abc").forEach {
             assertEquals("Could not sign in. Please try again.", EmailAuthErrors.describe(it, false))

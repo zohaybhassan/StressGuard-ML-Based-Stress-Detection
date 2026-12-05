@@ -6,12 +6,10 @@ internal object EmailAuthErrors {
         val text = message.orEmpty().lowercase()
         return when {
             text.contains("already registered") || text.contains("already been registered") ||
-                text.contains("user already exists") ->
-                "That email already has an account. Try signing in instead."
-            text.contains("invalid login credentials") || text.contains("invalid_credentials") ->
-                "Email or password is incorrect."
-            text.contains("email not confirmed") ->
-                "Check your inbox and confirm your email address first."
+                text.contains("user already exists") ||
+                text.contains("invalid login credentials") || text.contains("invalid_credentials") ||
+                text.contains("email not confirmed") ->
+                "Could not authenticate. Check your details and, if needed, confirm your email."
             text.contains("password") && text.contains("least") ->
                 "Password must be at least ${CredentialRules.MIN_PASSWORD_LENGTH} characters."
             text.contains("rate limit") || text.contains("too many") ->
