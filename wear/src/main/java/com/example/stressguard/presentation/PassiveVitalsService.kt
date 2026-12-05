@@ -1,5 +1,7 @@
 package com.example.stressguard.presentation
 
+import com.example.stressguard.transport.WearMessageCodec
+
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
@@ -108,7 +110,7 @@ class PassiveVitalsService : PassiveListenerService() {
             onNoPhone: () -> Unit = {},
             onSent: () -> Unit = {},
         ) {
-            val encrypted = EncryptionUtil.encrypt(payload)
+            val encrypted = WearMessageCodec.encode(payload)
             val messageClient = Wearable.getMessageClient(context)
 
             Wearable.getNodeClient(context).connectedNodes

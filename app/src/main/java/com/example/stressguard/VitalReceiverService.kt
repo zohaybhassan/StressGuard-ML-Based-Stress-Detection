@@ -3,6 +3,8 @@ package com.example.stressguard
 import android.app.NotificationManager
 import android.os.SystemClock
 import android.util.Log
+import com.example.stressguard.transport.WearMessageCodec
+import com.example.stressguard.transport.WearPeerVerifier
 import com.example.stressguard.data.PipelineResult
 import com.example.stressguard.data.SensorReading
 import com.example.stressguard.data.StressPipeline
@@ -28,6 +30,11 @@ class VitalReceiverService : WearableListenerService() {
 
     override fun onMessageReceived(messageEvent: MessageEvent) {
         super.onMessageReceived(messageEvent)
+        if (messageEvent.path != VITALS_PATH && messageEvent.path != WatchProtocol.COMMAND_PATH) return
+        if (!WearPeerVerifier.isTrusted(applicationContext, messageEvent.sourceNodeId)) {
+            Log.w(TAG, "discarded a message from an unrecognized Wear peer")
+            return
+        }
         when (messageEvent.path) {
             VITALS_PATH -> receiveVitals(messageEvent)
             WatchProtocol.COMMAND_PATH -> receiveCommand(messageEvent)
@@ -41,9 +48,9 @@ class VitalReceiverService : WearableListenerService() {
         val receivedAtEpochMs = System.currentTimeMillis()
 
         val payload = try {
-            EncryptionUtil.decrypt(messageEvent.data)
+            WearMessageCodec.decode(messageEvent.data)
         } catch (error: Exception) {
-            Log.w(TAG, "could not decrypt a watch message; dropping it", error)
+            Log.w(TAG, "invalid watch message; dropping it")
             return
         }
 
@@ -98,8 +105,8 @@ class VitalReceiverService : WearableListenerService() {
     }
 
     private fun receiveCommand(messageEvent: MessageEvent) {
-        val payload = runCatching { EncryptionUtil.decrypt(messageEvent.data) }
-            .onFailure { Log.w(TAG, "could not decrypt a watch command", it) }
+        val payload = runCatching { WearMessageCodec.decode(messageEvent.data) }
+            .onFailure { Log.w(TAG, "invalid watch command") }
             .getOrNull() ?: return
         val command = WatchProtocol.Command.decode(payload) ?: run {
             Log.w(TAG, "discarded a malformed watch command")

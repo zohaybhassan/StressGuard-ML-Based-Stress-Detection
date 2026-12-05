@@ -2,6 +2,7 @@ package com.example.stressguard
 
 import android.content.Context
 import android.util.Log
+import com.example.stressguard.transport.WearMessageCodec
 import com.example.stressguard.data.PipelineResult
 import com.example.stressguard.data.WorkoutSessionRepository
 import com.example.stressguard.data.local.StressGuardDatabase
@@ -20,7 +21,7 @@ object WatchStatePublisher {
         feedbackId: Long = 0L,
     ): WatchProtocol.State {
         val state = buildState(context, result, feedbackId)
-        val encrypted = EncryptionUtil.encrypt(state.encode())
+        val encrypted = WearMessageCodec.encode(state.encode())
         runCatching {
             Tasks.await(
                 Wearable.getMessageClient(context)

@@ -14,10 +14,16 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
     }
 
     buildTypes {
+        debug {
+            if (providers.gradleProperty("securityTestBuild").orNull == "true") {
+                applicationIdSuffix = ".securitytest"
+            }
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
@@ -34,6 +40,7 @@ android {
         jvmTarget = "11"
     }
     useLibrary("wear-sdk")
+    sourceSets.getByName("main").java.srcDir(rootProject.file("shared/src/main/java"))
     buildFeatures {
         compose = true
         buildConfig = true
@@ -63,6 +70,7 @@ dependencies {
     // putting Guava on this module's compile classpath just to discard a Future.
     implementation(libs.kotlinx.coroutines.android)
     androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.ui.test.junit4)
     // Only the pure decision logic is unit tested here; anything touching SharedPreferences or a
     // sensor needs a device, and the wear module has no instrumented suite worth the upkeep.

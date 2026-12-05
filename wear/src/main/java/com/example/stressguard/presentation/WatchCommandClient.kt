@@ -1,5 +1,7 @@
 package com.example.stressguard.presentation
 
+import com.example.stressguard.transport.WearMessageCodec
+
 import android.content.Context
 import android.util.Log
 import com.google.android.gms.tasks.Tasks
@@ -39,7 +41,7 @@ object WatchCommandClient {
     fun hasPendingFeedback(context: Context): Boolean = pendingFeedback(context) != null
 
     private fun sendToNodes(context: Context, nodeIds: List<String>, commandPayload: String) {
-        val payload = EncryptionUtil.encrypt(commandPayload)
+        val payload = WearMessageCodec.encode(commandPayload)
         nodeIds.forEach { nodeId ->
             Tasks.await(
                 Wearable.getMessageClient(context)
