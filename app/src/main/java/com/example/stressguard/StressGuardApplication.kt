@@ -8,6 +8,7 @@ import android.os.Bundle
 class StressGuardApplication : Application(), Application.ActivityLifecycleCallbacks {
     override fun onCreate() {
         super.onCreate()
+        appContext = applicationContext
         TimeThemeManager.applyCurrentTheme()
         registerActivityLifecycleCallbacks(this)
     }
@@ -22,4 +23,9 @@ class StressGuardApplication : Application(), Application.ActivityLifecycleCallb
     override fun onActivityStopped(activity: Activity) = Unit
     override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
     override fun onActivityDestroyed(activity: Activity) = Unit
+
+    companion object {
+        internal lateinit var appContext: android.content.Context
+            private set
+    }
 }

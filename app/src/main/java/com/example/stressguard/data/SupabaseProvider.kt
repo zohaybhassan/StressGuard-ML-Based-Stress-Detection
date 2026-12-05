@@ -1,5 +1,8 @@
 package com.example.stressguard.data
 
+import com.example.stressguard.StressGuardApplication
+import com.example.stressguard.data.security.EncryptedSessionManager
+
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.auth
@@ -27,6 +30,7 @@ object SupabaseProvider {
             supabaseKey = SupabaseConfig.publishableKey,
         ) {
             install(Auth) {
+                sessionManager = EncryptedSessionManager(StressGuardApplication.appContext, SupabaseConfig.url)
                 // These are the library defaults, set explicitly because they are the behaviour
                 // the app promises: signing in once lasts until the user signs out. The session is
                 // written to storage, reloaded on launch, and its access token refreshed in the

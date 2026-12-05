@@ -80,6 +80,12 @@ android {
     sourceSets.getByName("androidTest").assets.srcDir(layout.projectDirectory.dir("schemas"))
 
     buildTypes {
+        debug {
+            // Device security tests must not touch the installed user's sessions or health data.
+            if (providers.gradleProperty("securityTestBuild").orNull == "true") {
+                applicationIdSuffix = ".securitytest"
+            }
+        }
         release {
             isDebuggable = false
             isMinifyEnabled = false
