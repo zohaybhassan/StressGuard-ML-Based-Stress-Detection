@@ -90,8 +90,12 @@ class ShareInviteActivity : AppCompatActivity() {
 
     private fun switchAccount() {
         lifecycleScope.launch {
+            if (!LocalUserData.clear(this@ShareInviteActivity)) {
+                android.widget.Toast.makeText(this@ShareInviteActivity,
+                    "Could not clear local data. Please try again.", android.widget.Toast.LENGTH_LONG).show()
+                return@launch
+            }
             AuthRepository.signOut()
-            LocalUserData.clear(this@ShareInviteActivity)
             startActivity(Intent(this@ShareInviteActivity, LoginActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         }

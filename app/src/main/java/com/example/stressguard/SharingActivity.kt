@@ -127,8 +127,13 @@ class SharingActivity : AppCompatActivity() {
     private fun signOut() {
         confirm("Sign out?", "You can sign in again with the same account to see your shared dashboards.") {
             lifecycleScope.launch {
+                if (!LocalUserData.clear(this@SharingActivity)) {
+                    MaterialAlertDialogBuilder(this@SharingActivity)
+                        .setMessage("Could not clear local data. You are still signed in. Please try again.")
+                        .setPositiveButton("OK", null).show()
+                    return@launch
+                }
                 AuthRepository.signOut()
-                LocalUserData.clear(this@SharingActivity)
                 startActivity(Intent(this@SharingActivity, LoginActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
                 finish()

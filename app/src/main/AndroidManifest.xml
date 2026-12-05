@@ -32,6 +32,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.StressGuard">
         <activity android:name=".UseChoiceActivity" android:exported="false" />
+        <activity android:name=".LocalDataRecoveryActivity" android:exported="false" />
         <activity android:name=".SharingActivity" android:exported="false" />
         <activity android:name=".CreateShareInviteActivity" android:exported="false" />
         <activity android:name=".ShareInviteActivity" android:exported="false" />

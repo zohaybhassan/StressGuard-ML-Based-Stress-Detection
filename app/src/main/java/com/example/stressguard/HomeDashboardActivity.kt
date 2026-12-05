@@ -324,8 +324,13 @@ class HomeDashboardActivity : AppCompatActivity() {
 
     private fun signOut() {
         lifecycleScope.launch {
+            if (!LocalUserData.clear(this@HomeDashboardActivity)) {
+                MaterialAlertDialogBuilder(this@HomeDashboardActivity)
+                    .setMessage("Could not clear local data. You are still signed in. Please try again.")
+                    .setPositiveButton("OK", null).show()
+                return@launch
+            }
             AuthRepository.signOut()
-            LocalUserData.clear(this@HomeDashboardActivity)
 
             startActivity(
                 Intent(this@HomeDashboardActivity, LoginActivity::class.java)

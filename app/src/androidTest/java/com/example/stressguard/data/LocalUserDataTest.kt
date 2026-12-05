@@ -36,6 +36,7 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class LocalUserDataTest {
+    private var rejectDatabaseOpen = false
 
     private lateinit var database: StressGuardDatabase
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -43,8 +44,14 @@ class LocalUserDataTest {
 
     @Before
     fun setUp() {
+        com.example.stressguard.data.security.SecurityTestSupport.startForeground()
         // Deliberately *not* allowMainThreadQueries: that would mask the exact failure this covers.
-        database = Room.inMemoryDatabaseBuilder(context, StressGuardDatabase::class.java).build()
+        database = Room.inMemoryDatabaseBuilder(context, StressGuardDatabase::class.java)
+            .addCallback(object : androidx.room.RoomDatabase.Callback() {
+                override fun onOpen(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                    check(!rejectDatabaseOpen) { "Injected database-open failure" }
+                }
+            }).build()
         StressGuardDatabase.overrideForTest(database)
     }
 
@@ -142,5 +149,26 @@ class LocalUserDataTest {
     fun clearingAnAlreadyEmptyStoreSucceeds() = runTest {
         assertTrue(withContext(Dispatchers.Main) { LocalUserData.clear(context) })
         assertEquals(0, LocalUserData.pendingUploadCount(context))
+    }
+
+    @Test fun failedDatabaseWipePreservesProfileAndOwnerAndRejectsAnotherAccount() = runTest {
+        SessionManager.saveProfile(context, "Previous User", 44, "Female", "Nurse", "Normal")
+        SessionManager.setLastUserId(context, "previous-user")
+        rejectDatabaseOpen = true // Force a real storage failure at Room's open boundary.
+        assertEquals(false, LocalUserData.clear(context))
+        assertEquals("previous-user", SessionManager.getLastUserId(context))
+        assertEquals("Previous User", SessionManager.getUserName(context))
+        assertEquals(false, LocalUserData.prepareForUser(context, "next-user"))
+        assertEquals("previous-user", SessionManager.getLastUserId(context))
+    }
+
+    @Test fun differentAccountIsClaimedOnlyAfterThePreviousRecordsAreCleared() = runTest {
+        seed()
+        SessionManager.saveProfile(context, "Previous User", 44, "Female", "Nurse", "Normal")
+        SessionManager.setLastUserId(context, "previous-user")
+        assertTrue(LocalUserData.prepareForUser(context, "next-user"))
+        assertEquals("next-user", SessionManager.getLastUserId(context))
+        assertNull(SessionManager.readProfile(context))
+        assertEquals(0, database.stressPredictions().count())
     }
 }

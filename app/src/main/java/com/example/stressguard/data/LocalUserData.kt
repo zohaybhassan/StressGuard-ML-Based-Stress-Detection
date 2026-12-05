@@ -7,6 +7,9 @@ import com.example.stressguard.data.local.StressGuardDatabase
 import com.example.stressguard.data.sync.SyncState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Everything on this device that belongs to the signed-in user, and how to remove it.
@@ -31,6 +34,24 @@ import kotlinx.coroutines.withContext
 object LocalUserData {
 
     private const val TAG = "AUTH"
+    private val accountMutex = Mutex()
+
+    /** Prevent queue uploads from racing a wipe or ownership change. */
+    suspend fun <T> withAccountLock(action: suspend () -> T): T = accountMutex.withLock { action() }
+
+    /** No new owner is recorded until every previous-user store has been cleared. */
+    suspend fun prepareForUser(context: Context, userId: String): Boolean = withContext(Dispatchers.IO) {
+        accountMutex.withLock {
+            try {
+                val previous = SessionManager.getLastUserId(context)
+                if (previous != null && previous != userId && !clearLocked(context)) return@withLock false
+                SessionManager.setLastUserId(context, userId)
+                true
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) { false }
+        }
+    }
 
     /**
      * How many locally stored rows have not reached Supabase yet.
@@ -48,44 +69,28 @@ object LocalUserData {
     }.getOrDefault(0)
 
     /**
-     * Wipes local user data. Called on sign-out, after the Supabase session has gone.
+     * Wipes local user data before sign-out. Failure preserves ownership and blocks the transition.
      *
-     * Each step is independently guarded: a failure to clear one store must not leave the others
-     * populated, because a partial wipe is the worst outcome — it looks signed out while still
-     * holding the previous user's data.
+     * The ownership/profile marker is cleared last, after durable and in-memory health state.
      */
     suspend fun clear(context: Context): Boolean = withContext(Dispatchers.IO) {
+        accountMutex.withLock { clearLocked(context) }
+    }
+
+    private suspend fun clearLocked(context: Context): Boolean = try {
         val database = StressGuardDatabase.get(context)
-
-        // `clearAllTables` is blocking and calls Room's own `assertNotMainThread`, so it *must* run
-        // off the main thread. Without the dispatcher above it threw every time, `runCatching`
-        // swallowed it into a warning, and the database survived a sign-out entirely — the next
-        // user saw the previous one's charts, history and health checklist. The failure was silent
-        // because everything else on this list clears fine from the main thread.
-        val databaseCleared = runCatching { database.clearAllTables() }
-            .onFailure {
-                // Error, not warning. A database that outlives its owner shows one person's
-                // readings and medical answers to another; that is not a degraded state to log
-                // quietly and carry on from.
-                Log.e(TAG, "FAILED to clear the local database; it still holds the previous user's data", it)
-            }
-            .isSuccess
-
-        // In-memory state too: the pipeline is process-scoped and outlives every Activity, so
-        // clearing only the database would leave the previous user's smoothing window loaded.
-        runCatching { StressPipeline.get(context).forgetUser() }
-            .onFailure { Log.w(TAG, "could not reset the pipeline", it) }
-
-        runCatching { SessionManager.clear(context) }
-            .onFailure { Log.w(TAG, "could not clear the stored profile", it) }
-
-        runCatching { SleepCache(context).clear() }
-            .onFailure { Log.w(TAG, "could not clear the sleep cache", it) }
-
-        runCatching { SyncState(context).clear() }
-            .onFailure { Log.w(TAG, "could not clear the sync state", it) }
-
-        if (databaseCleared) Log.i(TAG, "local user data cleared")
-        databaseCleared
+        StressPipeline.get(context).clearLocalUser {
+            database.clearAllTables()
+            SleepCache(context).clear()
+            SyncState(context).clear()
+            SessionManager.clear(context)
+        }
+        Log.i(TAG, "local user data cleared")
+        true
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        Log.e(TAG, "Local cleanup failed; account transition blocked")
+        false
     }
 }

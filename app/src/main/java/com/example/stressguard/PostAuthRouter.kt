@@ -1,7 +1,6 @@
 package com.example.stressguard
 
 import android.content.Context
-import android.util.Log
 import com.example.stressguard.data.AuthRepository
 import com.example.stressguard.data.LocalUserData
 import com.example.stressguard.data.ProfileRepository
@@ -19,8 +18,6 @@ import kotlinx.coroutines.withTimeoutOrNull
  */
 object PostAuthRouter {
 
-    private const val TAG = "AUTH"
-
     /**
      * @return the Activity to start. Assumes there is a session; callers check that first.
      *
@@ -30,7 +27,7 @@ object PostAuthRouter {
      * only ever reach through Google.
      */
     suspend fun nextScreen(context: Context): Class<*> {
-        discardAnyPreviousUsersData(context)
+        if (!discardAnyPreviousUsersData(context)) return LocalDataRecoveryActivity::class.java
 
         if (!hasPassword(context)) return SetPasswordActivity::class.java
 
@@ -66,17 +63,9 @@ object PostAuthRouter {
      * Runs before everything else here, so nothing reads or writes local state belonging to the
      * wrong account first.
      */
-    private suspend fun discardAnyPreviousUsersData(context: Context) {
-        val userId = AuthRepository.currentUser?.id ?: return
-        val previous = SessionManager.getLastUserId(context)
-
-        if (previous != null && previous != userId) {
-            Log.w(TAG, "signed in as a different account; discarding the previous user's local data")
-            LocalUserData.clear(context)
-        }
-
-        // Written after the clear, which wipes this key along with everything else.
-        SessionManager.setLastUserId(context, userId)
+    private suspend fun discardAnyPreviousUsersData(context: Context): Boolean {
+        val userId = AuthRepository.currentUser?.id ?: return true
+        return LocalUserData.prepareForUser(context, userId)
     }
 
     /**

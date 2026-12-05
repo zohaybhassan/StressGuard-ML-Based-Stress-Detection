@@ -5,6 +5,8 @@ import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.stressguard.data.AuthRepository
+import com.example.stressguard.data.LocalUserData
+import com.example.stressguard.SessionManager
 import com.example.stressguard.data.SupabaseConfig
 import com.example.stressguard.data.SupabaseProvider
 import com.example.stressguard.data.local.StressGuardDatabase
@@ -30,7 +32,9 @@ class SupabaseSyncWorker(
     params: WorkerParameters,
 ) : CoroutineWorker(context, params) {
 
-    override suspend fun doWork(): Result {
+    override suspend fun doWork(): Result = LocalUserData.withAccountLock { doWorkLocked() }
+
+    private suspend fun doWorkLocked(): Result {
         if (!SupabaseConfig.isBackendConfigured) {
             // A build with no backend configuration is a valid state: the app is fully functional
             // offline. Retrying would achieve nothing, so this is success with nothing to do.
@@ -47,6 +51,9 @@ class SupabaseSyncWorker(
         }
 
         val database = StressGuardDatabase.get(applicationContext)
+
+        // Authentication can finish before routing has cleared the prior user's local records.
+        if (SessionManager.getLastUserId(applicationContext) != userId) return Result.retry()
 
         return try {
             val predictions = syncPredictions(database, userId)

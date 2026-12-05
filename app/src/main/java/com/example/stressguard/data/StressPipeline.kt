@@ -128,6 +128,11 @@ class StressPipeline private constructor(private val context: Context) {
         sleepOverride: Float?,
         simulated: Boolean,
     ): PipelineResult {
+        val owner = SessionManager.getLastUserId(context)
+        val activeUser = if (SupabaseConfig.isBackendConfigured) AuthRepository.currentUser?.id else null
+        if (owner != null && activeUser != null && owner != activeUser) {
+            return PipelineResult.Failed("ACCOUNT DATA LOCKED").also { _latest.value = it }
+        }
         if (!simulated) {
             stepHistory.record(reading.dailySteps, reading.measuredAtEpochMs)
             val workoutModeUntil = SessionManager.getWorkoutModeUntil(context)
@@ -271,6 +276,13 @@ class StressPipeline private constructor(private val context: Context) {
      * models would make the next prediction a cold start for no reason.
      */
     suspend fun forgetUser() = mutex.withLock {
+        recentClassIndices.clear()
+        _latest.value = null
+    }
+
+    /** Excludes incoming readings while all user stores are being cleared. */
+    suspend fun clearLocalUser(clearStores: () -> Unit) = mutex.withLock {
+        clearStores()
         recentClassIndices.clear()
         _latest.value = null
     }
