@@ -4,10 +4,14 @@ type AuthErrorLike = {
   status?: number;
 };
 
+const AUTH_FAILURE = "Could not authenticate. Check your details and, if needed, confirm your email.";
+
 const MESSAGE_BY_CODE: Record<string, string> = {
-  email_not_confirmed: "Confirm your email before signing in.",
+  email_not_confirmed: AUTH_FAILURE,
   email_address_invalid: "Enter a valid email address.",
-  invalid_credentials: "Email or password is incorrect.",
+  invalid_credentials: AUTH_FAILURE,
+  user_already_exists: AUTH_FAILURE,
+  email_exists: AUTH_FAILURE,
   over_email_send_rate_limit: "Please wait a moment before requesting another email.",
   over_request_rate_limit: "Too many attempts. Please wait a moment and try again.",
   same_password: "Choose a password you have not used for this account.",
@@ -23,7 +27,7 @@ export function friendlyAuthError(error: AuthErrorLike | null | undefined) {
   if (message.includes("invalid login credentials")) return MESSAGE_BY_CODE.invalid_credentials;
   if (message.includes("email not confirmed")) return MESSAGE_BY_CODE.email_not_confirmed;
   if (message.includes("already registered") || message.includes("already exists")) {
-    return "An account may already use this email. Try signing in or resetting your password.";
+    return AUTH_FAILURE;
   }
   if (message.includes("password") && message.includes("weak")) return MESSAGE_BY_CODE.weak_password;
   if (error.status === 429 || message.includes("rate limit")) {

@@ -47,8 +47,18 @@ describe("friendly auth errors", () => {
 
   it("keeps invalid-login feedback generic", () => {
     expect(friendlyAuthError({ code: "invalid_credentials" })).toBe(
-      "Email or password is incorrect.",
+      "Could not authenticate. Check your details and, if needed, confirm your email.",
     );
+  });
+
+  it("does not distinguish existing, unconfirmed and invalid-credential accounts", () => {
+    const generic = friendlyAuthError({ code: "invalid_credentials" });
+    for (const code of ["email_not_confirmed", "user_already_exists", "email_exists"]) {
+      expect(friendlyAuthError({ code })).toBe(generic);
+    }
+    for (const message of ["email not confirmed", "already registered", "user already exists"]) {
+      expect(friendlyAuthError({ message })).toBe(generic);
+    }
   });
 });
 
