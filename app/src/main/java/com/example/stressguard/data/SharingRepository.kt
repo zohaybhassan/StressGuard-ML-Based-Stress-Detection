@@ -9,6 +9,8 @@ import io.github.jan.supabase.postgrest.query.filter.FilterOperator
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -70,6 +72,45 @@ data class SharedAlertRow(val id: Long, val fired_at: String)
 @Serializable
 data class SharedWeekRow(val day: String, val reading_count: Long, val stressed_count: Long)
 
+@Serializable
+data class SharedVitalRow(
+    val recorded_at: String,
+    val heart_rate: Double,
+    val sleep_hours: Double,
+    val activity_level: Double,
+)
+
+data class SharedVitalDay(
+    val day: String,
+    val averageHeartRate: Float,
+    val averageSleepHours: Float,
+    val averageActivityLevel: Float,
+)
+
+/** Aggregates only in memory; another person's raw readings are never stored on this phone. */
+class SharedVitalRollup {
+    private data class Totals(var count: Int = 0, var heart: Double = 0.0, var sleep: Double = 0.0, var activity: Double = 0.0)
+    private val days = mutableMapOf<String, Totals>()
+
+    fun add(row: SharedVitalRow) {
+        val day = LocalDate.ofInstant(Instant.parse(row.recorded_at), ZoneOffset.UTC).toString()
+        val totals = days.getOrPut(day) { Totals() }
+        totals.count++
+        totals.heart += row.heart_rate
+        totals.sleep += row.sleep_hours
+        totals.activity += row.activity_level
+    }
+
+    fun days(): List<SharedVitalDay> = days.toSortedMap().map { (day, totals) ->
+        SharedVitalDay(
+            day,
+            (totals.heart / totals.count).toFloat(),
+            (totals.sleep / totals.count).toFloat(),
+            (totals.activity / totals.count).toFloat(),
+        )
+    }
+}
+
 data class SharingOverview(
     val invites: List<ShareInviteRow>,
     val owned: List<OwnedShareRow>,
@@ -81,6 +122,7 @@ data class SharedDashboardData(
     val latest: SharedPredictionRow?,
     val alerts: List<SharedAlertRow>,
     val week: List<SharedWeekRow>,
+    val vitalDays: List<SharedVitalDay>,
 )
 
 @Serializable
@@ -220,6 +262,32 @@ object SharingRepository {
         }.decodeList<SharedAlertRow>()
         val week = SupabaseProvider.client.postgrest
             .rpc("shared_weekly_stress", argument("p_share_id", id)).decodeList<SharedWeekRow>()
-        return SharedDashboardData(share, latest, alerts, week)
+        return SharedDashboardData(share, latest, alerts, week, vitalTrend(share.owner_id))
+    }
+
+    private suspend fun vitalTrend(ownerId: String): List<SharedVitalDay> {
+        val cutoff = LocalDate.now(ZoneOffset.UTC).minusDays(6)
+            .atStartOfDay().toInstant(ZoneOffset.UTC).toString()
+        val rollup = SharedVitalRollup()
+        var before: String? = null
+        while (true) {
+            // A page stays below Supabase's default 1,000-row response cap. The unique
+            // (user_id, recorded_at) key makes the timestamp cursor safe across pages.
+            val page = SupabaseProvider.client.from("stress_predictions").select(
+                Columns.list("recorded_at", "heart_rate", "sleep_hours", "activity_level")
+            ) {
+                filter {
+                    eq("user_id", ownerId)
+                    gte("recorded_at", cutoff)
+                    before?.let { lt("recorded_at", it) }
+                }
+                order("recorded_at", Order.DESCENDING)
+                limit(500)
+            }.decodeList<SharedVitalRow>()
+            page.forEach(rollup::add)
+            if (page.size < 500) break
+            before = page.last().recorded_at
+        }
+        return rollup.days()
     }
 }
