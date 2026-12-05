@@ -3,10 +3,12 @@ import { createHash } from "node:crypto";
 import { ArrowRight, CheckCircle, Heart, LockKey, UsersThree } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 
 import { acceptInviteAction } from "@/app/(protected)/sharing/actions";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { getPasswordGate } from "@/lib/auth/password-gate";
+import { androidInviteIntentUrl } from "@/lib/sharing/invite-links";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import styles from "./invite.module.css";
@@ -23,6 +25,8 @@ export default async function InvitePage({ params }: Props) {
   const validToken = /^[0-9a-f]{64}$/.test(token);
   const invitePath = `/invite/${encodeURIComponent(token)}`;
   const signInPath = `/auth?next=${encodeURIComponent(invitePath)}`;
+  const isAndroid = /\bAndroid\b/i.test((await headers()).get("user-agent") ?? "");
+  const appHref = isAndroid ? androidInviteIntentUrl(token) : null;
   const gate = await getPasswordGate();
   let preview: Preview | null = null;
 
@@ -57,7 +61,10 @@ export default async function InvitePage({ params }: Props) {
                 <div><Heart size={20} aria-hidden /><span><strong>Personal wellness data</strong> These estimates are not a medical diagnosis or live monitoring.</span></div>
               </div>
               <p className={styles.note}>Invitation type: {preview.relationship === "clinician" ? "Clinician" : "Family or caregiver"}. StressGuard does not verify professional credentials.</p>
-              <form action={acceptInviteAction}><input type="hidden" name="token" value={token} /><button className={styles.button} type="submit">Accept and open dashboard <ArrowRight size={18} aria-hidden /></button></form>
+              <div className={styles.actions}>
+                {appHref && <a className={styles.button} href={appHref}>Open in StressGuard app <ArrowRight size={18} aria-hidden /></a>}
+                <form action={acceptInviteAction}><input type="hidden" name="token" value={token} /><button className={appHref ? styles.secondaryButton : styles.button} type="submit">{appHref ? "Accept and continue on web" : "Accept and open dashboard"} <ArrowRight size={18} aria-hidden /></button></form>
+              </div>
               <Link className={styles.quietLink} href="/sharing">Decide later</Link>
             </>
           ) : !gate.user ? (
@@ -65,13 +72,19 @@ export default async function InvitePage({ params }: Props) {
               <p className={styles.eyebrow}>Private dashboard invitation</p>
               <h1 id="invite-title">Sign in to review your invitation</h1>
               <p className={styles.intro}>Only the invited email account can view and accept this link. You can create a free StressGuard account if you do not have one. No smartwatch is needed.</p>
-              <Link className={styles.button} href={signInPath}>Sign in or create an account <ArrowRight size={18} aria-hidden /></Link>
+              <div className={styles.actions}>
+                {appHref && <a className={styles.button} href={appHref}>Open in StressGuard app <ArrowRight size={18} aria-hidden /></a>}
+                <Link className={appHref ? styles.secondaryButton : styles.button} href={signInPath}>{appHref ? "Continue on web" : "Sign in or create an account"} <ArrowRight size={18} aria-hidden /></Link>
+              </div>
             </>
           ) : !gate.passwordSet ? (
             <>
               <h1 id="invite-title">Finish setting up your account</h1>
               <p className={styles.intro}>Set your password, then return to this invitation to review it.</p>
-              <Link className={styles.button} href={signInPath}>Continue account setup <ArrowRight size={18} aria-hidden /></Link>
+              <div className={styles.actions}>
+                {appHref && <a className={styles.button} href={appHref}>Open in StressGuard app <ArrowRight size={18} aria-hidden /></a>}
+                <Link className={appHref ? styles.secondaryButton : styles.button} href={signInPath}>{appHref ? "Continue on web" : "Continue account setup"} <ArrowRight size={18} aria-hidden /></Link>
+              </div>
             </>
           ) : (
             <>

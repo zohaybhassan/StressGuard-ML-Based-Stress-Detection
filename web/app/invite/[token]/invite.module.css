@@ -15,5 +15,9 @@
 .note { margin: 0; color: var(--color-text-tertiary); font-size: 0.8rem; line-height: 1.5; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 3rem; padding: 0.7rem 1rem; border: 0; border-radius: 0.7rem; color: #fff; background: var(--color-brand-strong); font: inherit; font-size: 0.9rem; font-weight: 750; text-decoration: none; cursor: pointer; }
 .button:hover { background: var(--color-brand-deep); }
+.actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.75rem; width: 100%; }
+.actions form { display: flex; }
+.secondaryButton { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 3rem; padding: 0.7rem 1rem; border: 1px solid var(--color-brand-strong); border-radius: 0.7rem; color: var(--color-brand-strong); background: var(--color-surface); font: inherit; font-size: 0.9rem; font-weight: 750; text-decoration: none; cursor: pointer; }
+.secondaryButton:hover { background: var(--color-brand-soft); }
 .page :is(a, button):focus-visible { outline: 3px solid var(--color-brand-strong); outline-offset: 3px; }
-@media (max-width: 520px) { .page { padding: 1rem; } .card { margin-top: 3rem; } .header > a:last-child { font-size: 0.8rem; } }
+@media (max-width: 520px) { .page { padding: 1rem; } .card { margin-top: 3rem; } .header > a:last-child { font-size: 0.8rem; } .actions { flex-direction: column; } .actions > *, .actions :is(a, button) { width: 100%; } }
