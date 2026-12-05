@@ -49,8 +49,9 @@ sealed interface SignInResult {
 /** Local checks, so an obviously bad form is refused without a network round trip. */
 object CredentialRules {
 
-    /** Supabase's own minimum. Rejecting it here gives a clearer message than a 422 does. */
+    /** Retained for signing into accounts created under the previous policy. */
     const val MIN_PASSWORD_LENGTH = 6
+    const val MIN_NEW_PASSWORD_LENGTH = 12
 
     fun emailProblem(email: String): String? = when {
         email.isBlank() -> "Enter your email address"
@@ -62,6 +63,12 @@ object CredentialRules {
         password.isBlank() -> "Enter a password"
         password.length < MIN_PASSWORD_LENGTH ->
             "Use at least $MIN_PASSWORD_LENGTH characters"
+        else -> null
+    }
+
+    fun newPasswordProblem(password: String): String? = when {
+        password.isBlank() -> "Enter a password"
+        password.length < MIN_NEW_PASSWORD_LENGTH -> "Use at least $MIN_NEW_PASSWORD_LENGTH characters"
         else -> null
     }
 
@@ -150,6 +157,7 @@ object AuthRepository {
      * result is [SignInResult.ConfirmationEmailSent] rather than a success.
      */
     suspend fun signUpWithEmail(email: String, password: String): SignInResult {
+        CredentialRules.newPasswordProblem(password)?.let { return SignInResult.Failed(it) }
         backendProblemOrNull()?.let { return it }
         val address = email.trim()
 
@@ -241,6 +249,7 @@ object AuthRepository {
      * @return null on success, or a message to show the user.
      */
     suspend fun setPassword(context: Context, password: String): String? {
+        CredentialRules.newPasswordProblem(password)?.let { return it }
         if (currentUser == null) return "You are not signed in."
 
         return try {

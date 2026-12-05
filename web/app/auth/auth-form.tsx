@@ -58,7 +58,7 @@ const copy: Record<AuthMode, { title: string; description: string; submit: strin
   },
   reset: {
     title: "Choose a new password",
-    description: "Use at least 6 characters. Your new password will work on Android and web.",
+    description: "Use at least 12 characters. Your new password will work on Android and web.",
     submit: "Save new password",
     pending: "Saving password...",
   },
@@ -114,7 +114,7 @@ function PasswordField({
           aria-invalid={Boolean(error?.length)}
           autoComplete={autoComplete}
           id={inputId}
-          minLength={6}
+          minLength={autoComplete === "new-password" ? 12 : 1}
           name={name}
           required
           type={visible ? "text" : "password"}

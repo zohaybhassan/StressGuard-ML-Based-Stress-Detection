@@ -8,21 +8,22 @@ import {
 } from "@/lib/auth/validation";
 
 describe("auth validation", () => {
-  it("keeps the Android minimum password length of six characters", () => {
+  it("requires twelve characters for new passwords without rejecting existing sign-in passwords", () => {
     expect(
       registerSchema.safeParse({
         email: "person@example.com",
-        password: "12345",
-        confirmPassword: "12345",
+        password: "12345678901",
+        confirmPassword: "12345678901",
       }).success,
     ).toBe(false);
     expect(
       registerSchema.safeParse({
         email: "person@example.com",
-        password: "123456",
-        confirmPassword: "123456",
+        password: "123456789012",
+        confirmPassword: "123456789012",
       }).success,
     ).toBe(true);
+    expect(signInSchema.safeParse({ email: "person@example.com", password: "oldpwd" }).success).toBe(true);
   });
 
   it("places a mismatch error on the confirmation field", () => {

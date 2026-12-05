@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-export const MIN_PASSWORD_LENGTH = 6;
+// Applies to registration and password changes; sign-in accepts existing credentials unchanged.
+export const MIN_PASSWORD_LENGTH = 12;
 
 const emailSchema = z
   .string()

@@ -11,7 +11,7 @@ internal object EmailAuthErrors {
                 text.contains("email not confirmed") ->
                 "Could not authenticate. Check your details and, if needed, confirm your email."
             text.contains("password") && text.contains("least") ->
-                "Password must be at least ${CredentialRules.MIN_PASSWORD_LENGTH} characters."
+                "Password does not meet the account's security requirements."
             text.contains("rate limit") || text.contains("too many") ->
                 "Too many attempts. Wait a minute and try again."
             text.contains("unable to resolve host") || text.contains("timeout") ||

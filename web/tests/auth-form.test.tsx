@@ -21,7 +21,7 @@ describe("AuthForm", () => {
 
     expect(screen.getByRole("heading", { name: "Create your account" })).toBeInTheDocument();
     expect(screen.getByLabelText("Email address")).toBeInTheDocument();
-    expect(screen.getByLabelText("New password")).toHaveAttribute("minLength", "6");
+    expect(screen.getByLabelText("New password")).toHaveAttribute("minLength", "12");
     expect(screen.getByLabelText("Confirm password")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Continue with Google" })).toBeEnabled();
   });

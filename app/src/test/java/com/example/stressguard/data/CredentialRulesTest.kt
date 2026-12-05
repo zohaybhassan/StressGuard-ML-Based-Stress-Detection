@@ -13,6 +13,13 @@ import org.junit.Test
  * means nothing on a phone.
  */
 class CredentialRulesTest {
+    @Test fun strongerNewPasswordPolicyDoesNotLockOutExistingAccounts() {
+        assertNull(CredentialRules.passwordProblem("oldpwd"))
+        assertEquals("Use at least 12 characters", CredentialRules.newPasswordProblem("oldpwd"))
+        assertEquals("Use at least 12 characters", CredentialRules.newPasswordProblem("a".repeat(11)))
+        assertNull(CredentialRules.newPasswordProblem("a".repeat(12)))
+        assertEquals("Enter a password", CredentialRules.newPasswordProblem(" ".repeat(12)))
+    }
 
     @Test
     fun ordinaryAddressesAreAccepted() {

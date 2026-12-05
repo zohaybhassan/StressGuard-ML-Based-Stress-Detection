@@ -79,7 +79,7 @@ class SetPasswordActivity : AppCompatActivity() {
         val confirmation = etConfirm.text?.toString().orEmpty()
 
         var valid = true
-        CredentialRules.passwordProblem(password)?.let { tilPassword.error = it; valid = false }
+        CredentialRules.newPasswordProblem(password)?.let { tilPassword.error = it; valid = false }
         CredentialRules.confirmationProblem(password, confirmation)
             ?.let { tilConfirm.error = it; valid = false }
         if (!valid) return

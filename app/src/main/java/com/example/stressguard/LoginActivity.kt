@@ -151,7 +151,9 @@ class LoginActivity : AppCompatActivity() {
         // the message lands on the field it is about rather than in the status line.
         var valid = true
         CredentialRules.emailProblem(email)?.let { tilEmail.error = it; valid = false }
-        CredentialRules.passwordProblem(password)?.let { tilPassword.error = it; valid = false }
+        val passwordProblem = if (mode == Mode.REGISTER) CredentialRules.newPasswordProblem(password)
+            else CredentialRules.passwordProblem(password)
+        passwordProblem?.let { tilPassword.error = it; valid = false }
         if (mode == Mode.REGISTER) {
             CredentialRules.confirmationProblem(password, confirmation)
                 ?.let { tilConfirmPassword.error = it; valid = false }
