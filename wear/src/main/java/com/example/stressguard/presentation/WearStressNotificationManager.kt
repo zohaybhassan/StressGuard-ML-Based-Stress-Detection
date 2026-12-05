@@ -30,7 +30,7 @@ object WearStressNotificationManager {
             description = context.getString(R.string.stress_notification_channel_description)
             enableVibration(true)
             vibrationPattern = alertVibrationPattern
-            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            lockscreenVisibility = Notification.VISIBILITY_SECRET
         }
         manager.createNotificationChannel(channel)
     }
@@ -78,7 +78,7 @@ object WearStressNotificationManager {
             .setContentText(detail)
             .setStyle(Notification.BigTextStyle().bigText(detail))
             .setCategory(Notification.CATEGORY_REMINDER)
-            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setVisibility(Notification.VISIBILITY_SECRET)
             .setContentIntent(contentIntent)
             .setLocalOnly(true)
             .setAutoCancel(true)

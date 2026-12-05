@@ -187,6 +187,7 @@ class StressAlertManager(
             .setStyle(NotificationCompat.BigTextStyle().bigText("$reason. Consider taking a short break."))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_SECRET)
             .setAutoCancel(true)
             .setContentIntent(open)
             .apply {
