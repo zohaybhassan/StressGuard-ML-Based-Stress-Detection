@@ -1,4 +1,23 @@
 import java.util.Properties
+import com.android.build.api.artifact.SingleArtifact
+
+abstract class VerifyReleaseManifest : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val manifestFile: RegularFileProperty
+
+    @TaskAction
+    fun verify() {
+        val factory = javax.xml.parsers.DocumentBuilderFactory.newInstance().apply {
+            isNamespaceAware = true
+        }
+        val application = factory.newDocumentBuilder().parse(manifestFile.get().asFile)
+            .getElementsByTagName("application").item(0) as org.w3c.dom.Element
+        check(application.getAttributeNS("http://schemas.android.com/apk/res/android", "debuggable") != "true") {
+            "Release manifest must not enable debugging"
+        }
+    }
+}
 
 plugins {
     alias(libs.plugins.android.application)
@@ -62,6 +81,7 @@ android {
 
     buildTypes {
         release {
+            isDebuggable = false
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -75,6 +95,17 @@ android {
     }
     kotlinOptions {
         jvmTarget = "11"
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        val verifyManifest = tasks.register<VerifyReleaseManifest>("verifyReleaseManifest") {
+            manifestFile.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+        }
+        tasks.matching { it.name == "assembleRelease" || it.name == "bundleRelease" }.configureEach {
+            dependsOn(verifyManifest)
+        }
     }
 }
 
