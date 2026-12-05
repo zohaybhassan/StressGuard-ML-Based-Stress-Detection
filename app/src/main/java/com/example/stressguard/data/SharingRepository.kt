@@ -93,7 +93,7 @@ class SharedVitalRollup {
     private val days = mutableMapOf<String, Totals>()
 
     fun add(row: SharedVitalRow) {
-        val day = LocalDate.ofInstant(Instant.parse(row.recorded_at), ZoneOffset.UTC).toString()
+        val day = Instant.parse(row.recorded_at).atZone(ZoneOffset.UTC).toLocalDate().toString()
         val totals = days.getOrPut(day) { Totals() }
         totals.count++
         totals.heart += row.heart_rate
