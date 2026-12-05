@@ -12,12 +12,8 @@ class StepReconciliationWorker(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result = try {
-        val result = StepReconciliationRepository.reconcileToday(applicationContext)
-        Log.i(
-            TAG,
-            "step reconciliation: ${result.reason}, " +
-                "health=${result.healthConnectSteps}, stressguard=${result.stressGuardSteps}"
-        )
+        StepReconciliationRepository.reconcileToday(applicationContext)
+        Log.i(TAG, "step reconciliation completed")
         Result.success()
     } catch (error: Exception) {
         Log.w(TAG, "step reconciliation failed; will retry later", error)

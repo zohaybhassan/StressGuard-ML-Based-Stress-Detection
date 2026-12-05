@@ -655,12 +655,6 @@ class HomeDashboardActivity : AppCompatActivity() {
                     java.time.Instant.now(),
                 )
 
-                Log.i(
-                    TAG,
-                    "read $hours h for ${day.date}: ${day.mainSleep.duration.toMinutes()}m main " +
-                        "+ ${day.naps.sumOf { it.duration.toMinutes() }}m naps"
-                )
-
                 viewModel.setSleepHours(
                     hours = hours,
                     assumed = false,

@@ -46,7 +46,7 @@ object WearStressNotificationManager {
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
         ) {
-            Log.w(TAG, "notification permission not granted; alert ${state.feedbackId} not shown")
+            Log.w(TAG, "notification permission not granted")
             return false
         }
 
@@ -90,7 +90,6 @@ object WearStressNotificationManager {
         // A different alert should buzz even if the previous notification was never dismissed.
         manager.cancel(NOTIFICATION_ID)
         manager.notify(NOTIFICATION_ID, notification)
-        Log.i(TAG, "posted watch notification for alert ${state.feedbackId}")
         return true
     }
 

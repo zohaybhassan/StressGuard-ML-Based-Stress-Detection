@@ -58,8 +58,7 @@ class VitalReceiverService : WearableListenerService() {
         if (reading.outOfTrainingRange) {
             Log.d(
                 TAG,
-                "reading outside the trained range (hr=${reading.heartRate}, " +
-                    "steps=${reading.dailySteps}); the model will extrapolate"
+                "reading outside the trained range; the model will extrapolate"
             )
         }
 
@@ -75,14 +74,11 @@ class VitalReceiverService : WearableListenerService() {
         when (result) {
             is PipelineResult.Predicted -> Log.d(
                 TAG,
-                "predicted ${result.prediction.label} " +
-                    "(${result.prediction.confidence}) from hr=${reading.heartRate}, " +
-                    "sample was ${reading.sampleAgeMs} ms old"
+                "prediction completed"
             )
             is PipelineResult.PausedForWorkout -> Log.i(
                 TAG,
-                "workout mode active; skipped prediction for hr=${reading.heartRate}, " +
-                    "steps=${reading.dailySteps}"
+                "prediction paused"
             )
             // Worth a warning rather than silence: with no dashboard open this is the only place
             // a background failure is visible at all.

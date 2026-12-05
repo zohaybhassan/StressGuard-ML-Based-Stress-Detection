@@ -93,7 +93,6 @@ class StressInferenceService(context: Context) : AutoCloseable {
 
         sessions.forEach { (member, session) ->
             val probabilities = runModel(member, session, features, classCount)
-            Log.d(TAG, "${member.name} probabilities=${probabilities.joinToString(prefix = "[", postfix = "]")}")
             for (index in averaged.indices) {
                 averaged[index] += probabilities[index] / sessions.size
             }
@@ -101,12 +100,6 @@ class StressInferenceService(context: Context) : AutoCloseable {
 
         val normalized = normalize(averaged, classCount)
         val classIndex = normalized.indices.maxByOrNull { normalized[it] } ?: 0
-
-        Log.d(
-            TAG,
-            "EnsembleAverage=${normalized.joinToString(prefix = "[", postfix = "]")} " +
-                "class=${modelInfo.classLabels[classIndex]} model=${modelInfo.version}"
-        )
 
         return StressPrediction(
             label = modelInfo.classLabels[classIndex],

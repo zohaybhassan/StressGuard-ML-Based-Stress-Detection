@@ -63,7 +63,7 @@ object StepReconciliationRepository {
             dao.upsertHealthConnectFallback(dateKey, healthConnectSteps, now.toEpochMilli())
             Log.i(
                 TAG,
-                "corrected today's steps from ${stressGuardSteps ?: 0} to $healthConnectSteps"
+                "step reconciliation correction saved"
             )
         }
 

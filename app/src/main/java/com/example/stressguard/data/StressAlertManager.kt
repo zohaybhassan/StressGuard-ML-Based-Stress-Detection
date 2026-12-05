@@ -66,11 +66,6 @@ class StressAlertManager(
         )
 
         if (decision !is AlertDecision.Fire) {
-            if (decision is AlertDecision.InCooldown) {
-                Log.d(TAG, "sustained stress, suppressed for ${decision.remainingMs / 1000}s more")
-            } else if (decision is AlertDecision.UserMuted) {
-                Log.d(TAG, "sustained stress, user-muted for ${decision.remainingMs / 1000}s more")
-            }
             return decision
         }
 
@@ -115,7 +110,6 @@ class StressAlertManager(
 
         vibrate()
         notify(decision.reason, feedbackId)
-        Log.i(TAG, "alert fired: ${decision.reason}")
         return decision
     }
 

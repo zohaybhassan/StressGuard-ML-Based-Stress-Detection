@@ -284,11 +284,6 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                     // previous sample. The cadence is Health Services' choice, not ours, and it
                     // was previously unobservable: only sends were logged, and those were also
                     // triggered by the step sensor, so a frozen heart rate looked like a live one.
-                    if (lastHrAtElapsedMs == 0L) {
-                        Log.d(TAG, "first heart rate: $realHeartRate")
-                    } else {
-                        Log.d(TAG, "heart rate $realHeartRate, ${now - lastHrAtElapsedMs} ms after the last")
-                    }
                     currentHr = realHeartRate.toInt()
                     lastHrAtElapsedMs = now
                     PassiveVitalsStore(this@MainActivity).recordHeartRate(

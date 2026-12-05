@@ -37,7 +37,6 @@ class PassiveVitalsService : PassiveListenerService() {
         // weaker estimate cannot overwrite it.
         dataPoints.getData(DataType.STEPS_DAILY).lastOrNull()?.let { point ->
             store.recordSteps(point.value.toInt(), now)
-            Log.d(TAG, "daily steps now ${point.value}")
         }
 
         val samples = dataPoints.getData(DataType.HEART_RATE_BPM)
@@ -66,13 +65,8 @@ class PassiveVitalsService : PassiveListenerService() {
             .coerceAtLeast(0L)
         store.recordHeartRate(heartRate, System.currentTimeMillis() - ageMs)
 
-        Log.d(
-            TAG,
-            "batch of ${samples.size}: newest heart rate $heartRate, ${ageMs} ms old, steps $steps"
-        )
-
         if (!store.claimSendSlot()) {
-            Log.d(TAG, "throttled; $heartRate|$steps not sent")
+            Log.d(TAG, "send throttled")
             return
         }
 
@@ -123,14 +117,14 @@ class PassiveVitalsService : PassiveListenerService() {
                         // Expected while the phone is out of range. The reading is dropped rather
                         // than queued: a stress reading is only useful promptly, and the phone
                         // would stamp a replayed one with the wrong arrival time.
-                        Log.w(TAG, "no connected phone; $payload not sent")
+                        Log.w(TAG, "no connected phone; reading not sent")
                         onNoPhone()
                         return@addOnSuccessListener
                     }
                     for (node in nodes) {
                         messageClient.sendMessage(node.id, VITALS_PATH, encrypted)
                             .addOnSuccessListener {
-                                Log.d(TAG, "sent $payload to ${node.displayName}")
+                                Log.d(TAG, "reading sent to companion")
                                 onSent()
                             }
                             .addOnFailureListener {
