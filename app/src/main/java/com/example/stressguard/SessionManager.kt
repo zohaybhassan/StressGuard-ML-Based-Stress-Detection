@@ -1,6 +1,7 @@
 package com.example.stressguard
 
 import android.content.Context
+import com.example.stressguard.data.security.EncryptedProfileStore
 
 object SessionManager {
     private const val PREF_NAME = "StressGuardSession"
@@ -20,6 +21,11 @@ object SessionManager {
     private const val KEY_VIEWER_HOME = "viewer_home"
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+
+    @Volatile private var encryptedProfile: EncryptedProfileStore? = null
+    private fun profile(context: Context): EncryptedProfileStore = encryptedProfile ?: synchronized(this) {
+        encryptedProfile ?: EncryptedProfileStore(context.applicationContext).also { encryptedProfile = it }
+    }
 
     fun setProfileComplete(context: Context, complete: Boolean) {
         prefs(context).edit().putBoolean(KEY_IS_PROFILE_COMPLETE, complete).apply()
@@ -42,14 +48,9 @@ object SessionManager {
         occupation: String,
         bmi: String,
     ) {
-        prefs(context).edit()
-            .putString(KEY_USER_NAME, name)
-            .putInt(KEY_USER_AGE, age)
-            .putString(KEY_USER_GENDER, gender)
-            .putString(KEY_USER_OCCUPATION, occupation)
-            .putString(KEY_USER_BMI, bmi)
-            .putBoolean(KEY_IS_PROFILE_COMPLETE, true)
-            .apply()
+        profile(context).update(mapOf(KEY_USER_NAME to name, KEY_USER_AGE to age,
+            KEY_USER_GENDER to gender, KEY_USER_OCCUPATION to occupation, KEY_USER_BMI to bmi))
+        prefs(context).edit().putBoolean(KEY_IS_PROFILE_COMPLETE, true).apply()
     }
 
     /** The saved profile, or null when any field the model needs is missing. */
@@ -61,21 +62,21 @@ object SessionManager {
         return StressProfile(age = age, gender = gender, occupation = occupation, bmi = bmi)
     }
 
-    fun getUserName(context: Context): String? = prefs(context).getString(KEY_USER_NAME, null)
+    fun getUserName(context: Context): String? = profile(context).string(KEY_USER_NAME)
 
     fun getUserAge(context: Context): Int? {
-        val value = prefs(context).getInt(KEY_USER_AGE, -1)
+        val value = profile(context).int(KEY_USER_AGE) ?: -1
         return value.takeIf { it >= 0 }
     }
 
     fun getUserGender(context: Context): String? =
-        prefs(context).getString(KEY_USER_GENDER, null)?.takeIf { it.isNotBlank() }
+        profile(context).string(KEY_USER_GENDER)?.takeIf { it.isNotBlank() }
 
     fun getUserOccupation(context: Context): String? =
-        prefs(context).getString(KEY_USER_OCCUPATION, null)?.takeIf { it.isNotBlank() }
+        profile(context).string(KEY_USER_OCCUPATION)?.takeIf { it.isNotBlank() }
 
     fun getUserBmi(context: Context): String? =
-        prefs(context).getString(KEY_USER_BMI, null)?.takeIf { it.isNotBlank() }
+        profile(context).string(KEY_USER_BMI)?.takeIf { it.isNotBlank() }
 
     fun getSleepTargetMinutes(context: Context): Int =
         prefs(context).getInt(KEY_SLEEP_TARGET_MINUTES, DEFAULT_SLEEP_TARGET_MINUTES)
@@ -137,10 +138,10 @@ object SessionManager {
      * checked rather than assumed.
      */
     fun getLastUserId(context: Context): String? =
-        prefs(context).getString(KEY_LAST_USER_ID, null)?.takeIf { it.isNotBlank() }
+        profile(context).string(KEY_LAST_USER_ID)?.takeIf { it.isNotBlank() }
 
     fun setLastUserId(context: Context, userId: String) {
-        prefs(context).edit().putString(KEY_LAST_USER_ID, userId).apply()
+        profile(context).update(mapOf(KEY_LAST_USER_ID to userId))
     }
 
     /**
@@ -166,6 +167,7 @@ object SessionManager {
      * and occupation alone moves the model's output more than the live vitals do.
      */
     fun clear(context: Context) {
+        profile(context).clear()
         prefs(context).edit().clear().apply()
     }
 
