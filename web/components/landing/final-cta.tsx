@@ -59,6 +59,11 @@ export function FinalCta() {
                 you can make more informed choices for your well-being. StressGuard supports wellness
                 awareness. It does not diagnose medical conditions or replace professional care.
               </p>
+              <p>
+                <a href="/privacy-policy.html">Privacy policy</a>
+                {" · "}
+                <a href="/delete-account.html">Request account deletion</a>
+              </p>
             </div>
           </div>
           <div className={styles.finalBenefits}>

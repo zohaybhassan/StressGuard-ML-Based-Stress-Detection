@@ -388,6 +388,20 @@
                 android:text="@string/settings_privacy_summary"
                 android:textAppearance="@style/TextAppearance.StressGuard.Body" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/settingPrivacyPolicy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:text="@string/settingPrivacyPolicy" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/settingDeleteAccount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:text="@string/settingDeleteAccount" />
+
             <TextView
                 android:id="@+id/tvSettingsVersion"
                 android:layout_width="match_parent"

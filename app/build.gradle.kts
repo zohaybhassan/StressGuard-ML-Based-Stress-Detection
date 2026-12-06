@@ -1,4 +1,6 @@
 import java.util.Properties
+import java.util.Base64
+import java.net.URI
 import com.android.build.api.artifact.SingleArtifact
 
 abstract class VerifyReleaseManifest : DefaultTask() {
@@ -15,6 +17,9 @@ abstract class VerifyReleaseManifest : DefaultTask() {
             .getElementsByTagName("application").item(0) as org.w3c.dom.Element
         check(application.getAttributeNS("http://schemas.android.com/apk/res/android", "debuggable") != "true") {
             "Release manifest must not enable debugging"
+        }
+        check(application.getAttributeNS("http://schemas.android.com/apk/res/android", "usesCleartextTraffic") == "false") {
+            "Release manifest must explicitly disable cleartext traffic"
         }
     }
 }
@@ -52,12 +57,18 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+// Secrets live only in the ignored root keystore.properties file.
+val releaseKeystoreProperties = Properties().apply {
+    val propertiesFile = rootProject.file("keystore.properties")
+    if (propertiesFile.exists()) propertiesFile.inputStream().use { load(it) }
+}
+
 android {
     namespace = "com.example.stressguard"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.stressguard"
+        applicationId = "app.stressguard.mobile"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -84,6 +95,17 @@ android {
         sourceSets.getByName("debug").manifest.srcFile("src/securityTest/AndroidManifest.xml")
     }
 
+    signingConfigs {
+        create("release") {
+            if (releaseKeystoreProperties.isNotEmpty()) {
+                storeFile = rootProject.file(releaseKeystoreProperties.getProperty("storeFile"))
+                storePassword = releaseKeystoreProperties.getProperty("storePassword")
+                keyAlias = releaseKeystoreProperties.getProperty("keyAlias")
+                keyPassword = releaseKeystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             // Device security tests must not touch the installed user's sessions or health data.
@@ -92,8 +114,10 @@ android {
             }
         }
         release {
+            signingConfig = signingConfigs.getByName("release")
             isDebuggable = false
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -132,7 +156,7 @@ dependencies {
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.23.2")
 
     // Supabase: auth today, postgrest for profiles and stress history next.
     implementation(platform(libs.supabase.bom))
@@ -172,3 +196,27 @@ dependencies {
     androidTestImplementation(libs.androidx.room.testing)
     androidTestImplementation(libs.kotlinx.coroutines.test)
 }
+
+val verifyReleaseSigning by tasks.registering {
+    doLast {
+        val backend = URI(config("supabase.url"))
+        check(backend.scheme == "https" && !backend.host.isNullOrBlank() &&
+            backend.host !in listOf("localhost", "127.0.0.1", "10.0.2.2", "::1")) {
+            "Release backend must use a non-local HTTPS endpoint"
+        }
+        val backendKey = config("supabase.publishableKey")
+        check(backendKey.isNotBlank() && !backendKey.startsWith("sb_secret_")) {
+            "Release requires a public Supabase client key"
+        }
+        if (backendKey.count { it == '.' } == 2) {
+            val payload = String(Base64.getUrlDecoder().decode(backendKey.split('.')[1]))
+            check(!payload.contains("service_role")) { "Never ship a Supabase service-role key" }
+        }
+        check(releaseKeystoreProperties.isNotEmpty()) { "Create root keystore.properties for release signing" }
+        listOf("storeFile", "storePassword", "keyAlias", "keyPassword").forEach {
+            check(!releaseKeystoreProperties.getProperty(it).isNullOrBlank()) { "Missing release signing property: $it" }
+        }
+        check(rootProject.file(releaseKeystoreProperties.getProperty("storeFile")).isFile) { "Release keystore is missing" }
+    }
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(verifyReleaseSigning) }

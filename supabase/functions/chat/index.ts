@@ -1,7 +1,7 @@
 /**
  * The chatbot's backend, plan §18.
  *
- * This function exists for one reason above all others: the Hugging Face token must not be in the
+ * This function exists for one reason above all others: the Groq API key must not be in the
  * Android app. Plan §4 says so and §18's exit criteria test for it. An APK is a zip file anyone
  * can unpack, so a token shipped inside one is a published token — here it is a Supabase secret
  * that never leaves the server.
@@ -12,7 +12,7 @@
  * intentions.
  *
  * Deploy:
- *   supabase secrets set HUGGINGFACE_TOKEN=hf_xxx
+ *   supabase secrets set HuggingFace=gsk_xxx
  *   supabase functions deploy chat
  */
 
@@ -27,19 +27,24 @@ import {
 } from "./safety.ts";
 
 /**
- * OpenAI-compatible chat completions, routed by Hugging Face.
- *
- * The router rather than a per-model endpoint, so changing MODEL below is a one-line change and
- * does not need a different URL shape.
+ * OpenAI-compatible chat completions, served by Groq.
  */
-const HF_ENDPOINT = "https://router.huggingface.co/v1/chat/completions";
+const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
+
+/**
+ * Supabase secret name used by the hosted project. Secret names are case-sensitive.
+ *
+ * `GROQ_API_KEY` remains a fallback so local environments and older deployments continue to
+ * work while the hosted secret is named `HuggingFace`.
+ */
+const GROQ_API_KEY = Deno.env.get("HuggingFace") ?? Deno.env.get("GROQ_API_KEY");
 
 /**
  * A general instruct model constrained by [SYSTEM_PROMPT], rather than a community fine-tune
  * trained on counselling transcripts. The behaviour of this one is documented and the constraints
  * on it are visible in this repository, which is what makes the choice defensible.
  */
-const MODEL = "meta-llama/Llama-3.1-8B-Instruct";
+const MODEL = "openai/gpt-oss-20b";
 
 /** Replies are short by design; this is a ceiling, not a target. */
 const MAX_TOKENS = 300;
@@ -127,11 +132,12 @@ Deno.serve(async (req: Request) => {
     return json({ reply: CRISIS_REPLY, isFallback: true, isCrisis: true });
   }
 
-  const token = Deno.env.get("HUGGINGFACE_TOKEN");
-  if (!token) {
+  if (!GROQ_API_KEY) {
     // A deployment problem, not a user problem. Logged for the developer, and the user still gets
     // something useful rather than an error code.
-    console.error("HUGGINGFACE_TOKEN is not set; returning the offline fallback");
+    console.error(
+      "Neither HuggingFace nor GROQ_API_KEY is set; returning the offline fallback",
+    );
     return json({ reply: UNAVAILABLE_REPLY, isFallback: true, isCrisis: false });
   }
 
@@ -140,10 +146,10 @@ Deno.serve(async (req: Request) => {
     .slice(-HISTORY_TURNS);
 
   try {
-    const upstream = await fetch(HF_ENDPOINT, {
+    const upstream = await fetch(GROQ_ENDPOINT, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${GROQ_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -164,13 +170,13 @@ Deno.serve(async (req: Request) => {
           { role: "user", content: message },
         ],
       }),
-      // Hugging Face can cold-start a model. A stressed person watching a blank screen is worse
-      // than a prompt fallback, so the wait is bounded.
+      // A stressed person watching a blank screen is worse than a prompt fallback, so the wait is
+      // bounded even when the upstream service is slow.
       signal: AbortSignal.timeout(25_000),
     });
 
     if (!upstream.ok) {
-      console.error(`Hugging Face returned ${upstream.status}: ${await upstream.text()}`);
+      console.error(`Groq returned ${upstream.status}: ${await upstream.text()}`);
       return json({ reply: UNAVAILABLE_REPLY, isFallback: true, isCrisis: false });
     }
 
@@ -178,7 +184,7 @@ Deno.serve(async (req: Request) => {
     const reply: string | undefined = payload?.choices?.[0]?.message?.content?.trim();
 
     if (!reply) {
-      console.error("Hugging Face returned no message content");
+      console.error("Groq returned no message content");
       return json({ reply: UNAVAILABLE_REPLY, isFallback: true, isCrisis: false });
     }
 
@@ -190,7 +196,7 @@ Deno.serve(async (req: Request) => {
     });
   } catch (error) {
     // Timeout, DNS, TLS, upstream outage. All of them mean the same thing to the person waiting.
-    console.error("chat upstream failed", error);
+    console.error("Groq request failed", error);
     return json({ reply: UNAVAILABLE_REPLY, isFallback: true, isCrisis: false });
   }
 });

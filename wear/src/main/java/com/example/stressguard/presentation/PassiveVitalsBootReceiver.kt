@@ -29,11 +29,7 @@ class PassiveVitalsBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in HANDLED_ACTIONS) return
 
-        val permission = if (Build.VERSION.SDK_INT >= 35) {
-            "android.permission.health.READ_HEART_RATE"
-        } else {
-            Manifest.permission.BODY_SENSORS
-        }
+        val permission = Manifest.permission.BODY_SENSORS
         if (ContextCompat.checkSelfPermission(context, permission) != PackageManager.PERMISSION_GRANTED) {
             Log.w(PassiveVitals.TAG, "${intent.action}: no heart rate permission, not registering")
             return

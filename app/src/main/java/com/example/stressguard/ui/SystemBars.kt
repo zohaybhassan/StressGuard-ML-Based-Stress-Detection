@@ -31,8 +31,27 @@ fun Activity.fitSystemBars(
         isAppearanceLightStatusBars = lightBars
         isAppearanceLightNavigationBars = lightBars
     }
-    top.padTopForSystemBars()
-    bottom?.padBottomForSystemBars(bottomFollowsKeyboard)
+    if (bottom == null || bottom === top) {
+        top.padAllForSystemBars(bottomFollowsKeyboard)
+    } else {
+        top.padTopForSystemBars()
+        bottom.padBottomForSystemBars(bottomFollowsKeyboard)
+    }
+}
+
+private fun View.padAllForSystemBars(followKeyboard: Boolean) {
+    val left = paddingLeft
+    val top = paddingTop
+    val right = paddingRight
+    val bottom = paddingBottom
+    ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
+        val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+        val keyboard = if (followKeyboard) insets.getInsets(WindowInsetsCompat.Type.ime()).bottom else 0
+        view.updatePadding(left = left + bars.left, top = top + bars.top,
+            right = right + bars.right, bottom = bottom + maxOf(bars.bottom, keyboard))
+        insets
+    }
+    ViewCompat.requestApplyInsets(this)
 }
 
 /**

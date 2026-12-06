@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StressGuard Privacy Policy</title>
+  <style>body{max-width:760px;margin:40px auto;padding:0 22px;font:17px/1.65 system-ui,sans-serif;color:#202a32;background:#fff}h1,h2{line-height:1.25}a{color:#155747}footer{border-top:1px solid #ddd;margin-top:36px;padding-top:20px}</style>
+</head>
+<body>
+<main>
+<h1>StressGuard Privacy Policy</h1>
+<p>Effective date: 6 December 2026</p>
+<p>StressGuard is provided by Fahad Saleem. This policy covers the StressGuard Android phone app, its Wear OS companion, and the connected StressGuard account and website. Contact: <a href="mailto:fahadsaleem1678@gmail.com">fahadsaleem1678@gmail.com</a>.</p>
+<h2>Information you provide</h2>
+<p>We process your email address, account identifier, sign-in credentials or Google sign-in tokens, display name, age, gender, occupation and BMI category to create and manage your account and personalize stress estimates. If you complete the health checklist, we store your answers about smoking, heart conditions, hypertension, diabetes, sleep disorders, anxiety history, caffeine use and physical inactivity.</p>
+<h2>Health and activity information</h2>
+<p>With your permission, the Wear OS app reads heart rate and steps using Health Services and watch sensors, including passive heart-rate monitoring when background access is granted. It sends readings to the paired phone through Google's Wearable Data Layer. The phone can read sleep sessions and stages, oxygen saturation during sleep, and step totals through Health Connect. Health Connect access is read-only; we do not write records to Health Connect.</p>
+<p>Stress estimation runs on the phone using bundled machine-learning models. The app records stress labels, confidence and probabilities, model version, heart rate, steps, activity level, sleep duration, timestamps and whether inputs are outside the model's training range. Workout sessions include timing, pause state, step counts and heart-rate summaries. Alerts and voluntary feedback include alert details, stress confirmation, severity, associated readings and a snapshot of your profile. Completed feedback is stored for model evaluation and possible retraining.</p>
+<p>Profile, health checklist, prediction history, alerts, completed feedback, workout summaries and performance timing records synchronize to your signed-in Supabase account. Sleep stage details and oxygen samples are read for the sleep display; the Android sync code sends sleep duration with predictions, rather than uploading the complete Health Connect sleep or oxygen records.</p>
+<h2>Assistant conversations</h2>
+<p>When you send an assistant message, it goes through a Supabase Edge Function to Groq's AI service together with recent conversation history and, when available, your latest stress label, heart rate, steps, sleep duration and explanatory factors. Messages, replies, conversation times and a flag indicating whether a crisis fallback was triggered are stored in your Supabase account. Some requests use a predefined fallback instead of an AI response. Do not enter information you do not want processed by these services. AI responses can be inaccurate and are not medical advice.</p>
+<h2>Sharing you control</h2>
+<p>If you create a sharing invitation, we store the recipient's email, relationship label, invitation and access times, and acceptance or revocation state. Authorized recipients can view the readings, trends and alerts exposed by your shared dashboard until access expires or you revoke it. Revocation stops future access but cannot retract information a recipient has already seen or copied.</p>
+<h2>Service providers and technical information</h2>
+<p>Supabase provides authentication, database storage and server functions. Google provides optional sign-in, Health Connect, Health Services and watch-to-phone transport. Groq processes assistant requests. Website hosting and these service providers receive network information such as IP addresses and request metadata needed to deliver their services. Provider logs, processing locations and retention are governed by their service configurations and terms. The app also synchronizes inference and alert performance timings linked to your account. We do not include advertising SDKs, sell health data, or use health data for advertising.</p>
+<h2>Connected website and exports</h2>
+<p>The connected website uses account session cookies for sign-in and reads your authorized account information to show dashboards and history. If you request a history export, the server prepares selected account history for download. When AWS report generation is configured, selected rows, date range, time zone, request identifier and a pseudonymous account hash are sent to AWS Lambda; the generated report is stored in Amazon S3 and returned through a time-limited download link. Without that configuration, the website returns a CSV directly. Anyone you give a downloaded report or its live download link to may be able to read it. Link expiry does not by itself delete the stored report; storage retention depends on the deployed configuration.</p>
+<h2>Storage and security</h2>
+<p>Network requests use HTTPS. Phone account tokens and profile preferences use Android Keystore-backed encryption. Health history is stored in the app's private local database; this database is not separately encrypted by the app. Watch state is stored in private app preferences. Android cloud backup is disabled for both apps. These measures reduce risk but cannot guarantee absolute security.</p>
+<h2>Your choices and deletion</h2>
+<p>You can deny or revoke Health Connect and watch sensor permissions in system settings and manage notification access. Without a permission, the corresponding feature may be unavailable. Background watch sensor access is a separate grant. You can edit your profile and checklist, delete individual conversations, and revoke sharing access. Revoking a permission or uninstalling an app does not delete information already synchronized to your account.</p>
+<p>To request deletion of your StressGuard account and associated data, email <a href="mailto:fahadsaleem1678@gmail.com?subject=StressGuard%20account%20deletion">fahadsaleem1678@gmail.com</a> from your registered address with the subject “StressGuard account deletion”. You may also use the public <a href="https://stressguard-web.vercel.app/delete-account.html">account deletion instructions</a> without signing in. We verify account ownership before deleting the authentication account and associated profile, health history, workouts, checklist, conversations, feedback, performance records and sharing records. Never send your password. Contact us for request status or other privacy requests.</p>
+<p>The application does not impose an automatic expiry on synchronized records; they remain until deleted. Provider backups and security logs can persist according to provider retention settings, and information may be retained when legally required. We will explain any applicable retention exception when handling your request. You can clear local app storage on your phone and watch after requesting deletion. Deleting StressGuard data does not delete original records in Health Connect or another health app.</p>
+<h2>Wellness, age and policy changes</h2>
+<p>StressGuard is a wellness tool, not a medical device. It does not diagnose, treat, cure or prevent medical conditions. Consult a qualified professional for health concerns. Stress estimates and alerts are not an emergency monitoring service.</p>
+<p>StressGuard is not designed for children. If you believe a child has provided personal information, contact us so we can investigate and remove it as appropriate. We may update this policy as the app changes and will publish the updated effective date here.</p>
+</main>
+<footer>Fahad Saleem · <a href="mailto:fahadsaleem1678@gmail.com">Privacy contact</a></footer>
+</body>
+</html>

@@ -15,6 +15,14 @@ class SettingsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
 
+        findViewById<View>(R.id.settingPrivacyPolicy).setOnClickListener {
+            startActivity(Intent(this, PrivacyPolicyActivity::class.java))
+        }
+        findViewById<View>(R.id.settingDeleteAccount).setOnClickListener {
+            startActivity(Intent(Intent.ACTION_VIEW,
+                android.net.Uri.parse("https://stressguard-web.vercel.app/delete-account.html")))
+        }
+
         findViewById<MaterialToolbar>(R.id.settingsToolbar).setNavigationOnClickListener {
             onBackPressedDispatcher.onBackPressed()
         }

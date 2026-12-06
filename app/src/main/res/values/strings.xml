@@ -34,7 +34,7 @@
     <string name="auth_or">or</string>
     <string name="auth_google">Continue with Google</string>
     <string name="auth_google_recommended">Recommended</string>
-    <string name="auth_privacy_note">Your readings stay on this device and sync only to your own account.</string>
+    <string name="auth_privacy_note">Readings sync to your account. Optional sharing and assistant features send selected information to recipients and service providers. See the privacy policy in Settings.</string>
 
     <!-- Fields, shared across the auth and profile screens -->
     <string name="hint_email">Email</string>
@@ -275,4 +275,6 @@
         <item quantity="one">Average of %1$d reading taken during sleep</item>
         <item quantity="other">Average of %1$d readings taken during sleep</item>
     </plurals>
+    <string name="settingPrivacyPolicy">Privacy policy</string>
+    <string name="settingDeleteAccount">Request account deletion</string>
 </resources>

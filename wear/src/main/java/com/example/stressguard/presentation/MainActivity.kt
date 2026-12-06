@@ -613,42 +613,14 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         }
     }
 
-    /**
-     * Which permission actually governs heart rate on this watch.
-     *
-     * `BODY_SENSORS` was deprecated in Android 15 in favour of the granular health permission.
-     * Because this module targets API 36, a Wear OS 5+ watch does not offer `BODY_SENSORS` at
-     * all -- it never appears in the app's settings, so a user told to "grant it in settings"
-     * finds nothing to grant. Requesting the right one per platform version fixes that.
-     *
-     * A string literal rather than a `Manifest.permission` constant: the constant is not
-     * available at every compile SDK, and the value is stable.
-     */
+    // Target 35 retains legacy grants on newer watch platforms too.
     private val heartRatePermission: String
-        get() = if (Build.VERSION.SDK_INT >= 35) {
-            "android.permission.health.READ_HEART_RATE"
-        } else {
-            Manifest.permission.BODY_SENSORS
-        }
+        get() = Manifest.permission.BODY_SENSORS
 
-    /**
-     * The permission for reading heart rate outside the foreground, or null where none is needed.
-     *
-     * Split at the same API level as [heartRatePermission], and for a hard reason rather than
-     * tidiness: a background permission is auto-denied — no dialog, immediate refusal — unless the
-     * app already holds the foreground permission it extends. `BODY_SENSORS_BACKGROUND` extends
-     * `BODY_SENSORS`, which this app deliberately does not hold above API 34, so on a modern watch
-     * it can never be granted. `READ_HEALTH_DATA_IN_BACKGROUND` is the one that pairs with
-     * `READ_HEART_RATE`.
-     *
-     * Background sensor access needed no separate grant before Android 13.
-     */
     private val backgroundHeartRatePermission: String?
-        get() = when {
-            Build.VERSION.SDK_INT >= 35 -> "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"
-            Build.VERSION.SDK_INT >= 33 -> "android.permission.BODY_SENSORS_BACKGROUND"
-            else -> null
-        }
+        get() = if (Build.VERSION.SDK_INT >= 33) {
+            Manifest.permission.BODY_SENSORS_BACKGROUND
+        } else null
 
     companion object {
         private const val TAG = "WEAR_VITALS"

@@ -1,7 +1,15 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+}
+
+// Secrets live only in the ignored root keystore.properties file.
+val releaseKeystoreProperties = Properties().apply {
+    val propertiesFile = rootProject.file("keystore.properties")
+    if (propertiesFile.exists()) propertiesFile.inputStream().use { load(it) }
 }
 
 android {
@@ -9,13 +17,24 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.stressguard"
+        applicationId = "app.stressguard.mobile"
         minSdk = 30
-        targetSdk = 36
-        versionCode = 1
+        targetSdk = 35
+        versionCode = 2
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
+    }
+
+    signingConfigs {
+        create("release") {
+            if (releaseKeystoreProperties.isNotEmpty()) {
+                storeFile = rootProject.file(releaseKeystoreProperties.getProperty("storeFile"))
+                storePassword = releaseKeystoreProperties.getProperty("storePassword")
+                keyAlias = releaseKeystoreProperties.getProperty("keyAlias")
+                keyPassword = releaseKeystoreProperties.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -25,7 +44,10 @@ android {
             }
         }
         release {
-            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -78,3 +100,14 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 }
+
+val verifyReleaseSigning by tasks.registering {
+    doLast {
+        check(releaseKeystoreProperties.isNotEmpty()) { "Create root keystore.properties for release signing" }
+        listOf("storeFile", "storePassword", "keyAlias", "keyPassword").forEach {
+            check(!releaseKeystoreProperties.getProperty(it).isNullOrBlank()) { "Missing release signing property: $it" }
+        }
+        check(rootProject.file(releaseKeystoreProperties.getProperty("storeFile")).isFile) { "Release keystore is missing" }
+    }
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(verifyReleaseSigning) }

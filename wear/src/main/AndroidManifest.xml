@@ -5,37 +5,9 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!--
-        Heart rate access changed in Android 15 (API 35): BODY_SENSORS was deprecated in favour
-        of the granular health permission below. This module targets API 36, so on a Wear OS 5+
-        watch the platform expects READ_HEART_RATE and BODY_SENSORS is not offered at all,
-        which is why no heart rate permission appeared in the watch's app settings.
-
-        Both are declared: BODY_SENSORS capped at API 34 for older watches, READ_HEART_RATE for
-        current ones. The runtime request picks whichever applies, in MainActivity.
-    -->
-    <uses-permission
-        android:name="android.permission.BODY_SENSORS"
-        android:maxSdkVersion="34" />
-    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
-
-    <!--
-        Reading heart rate while the app is not in the foreground is a separate grant from reading
-        it at all, in the same way background location is separate from location. Without it
-        Health Services accepts the registration, delivers for a few minutes and then calls
-        onPermissionLost; on this watch that took four minutes, which looks exactly like the watch
-        being taken off.
-
-        Each background permission is paired with the foreground one it extends, and is silently
-        auto-denied if that one is not held. So the split mirrors the pair above: BODY_SENSORS
-        with BODY_SENSORS_BACKGROUND up to API 34, READ_HEART_RATE with
-        READ_HEALTH_DATA_IN_BACKGROUND from API 35. Requesting BODY_SENSORS_BACKGROUND on API 36
-        is refused without a dialog, because BODY_SENSORS is capped at 34 above.
-    -->
-    <uses-permission
-        android:name="android.permission.BODY_SENSORS_BACKGROUND"
-        android:maxSdkVersion="34" />
-    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+    <!-- targetSdk 35 retains legacy sensor grants, including on API 36. -->
+    <uses-permission android:name="android.permission.BODY_SENSORS" />
+    <uses-permission android:name="android.permission.BODY_SENSORS_BACKGROUND" />
 
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION"/>
 
@@ -45,7 +17,8 @@
     <uses-feature android:name="android.hardware.type.watch" />
 
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"

@@ -1,0 +1,8 @@
+// Coverage is enabled only when this init script is explicitly supplied to Gradle.
+gradle.beforeProject { project ->
+    project.plugins.withId('com.android.application') {
+        project.extensions.getByName('android').buildTypes.named('debug') {
+            enableUnitTestCoverage = true
+        }
+    }
+}
