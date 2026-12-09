@@ -1,5 +1,6 @@
 const INVITE_ORIGIN = "https://stressguard-web.vercel.app";
-const ANDROID_PACKAGE = "com.example.stressguard";
+// Must match applicationId in app/build.gradle.kts (not the Kotlin namespace).
+const ANDROID_PACKAGE = "app.stressguard.mobile";
 
 /** Opens the existing HTTPS invite route in the Android app when a browser supports intent links. */
 export function androidInviteIntentUrl(token: string): string | null {
