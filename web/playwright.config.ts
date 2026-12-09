@@ -8,7 +8,6 @@ export default defineConfig({
   reporter: "html",
   use: {
     baseURL: "http://localhost:3000",
-    storageState: process.env.E2E_AUTH_STORAGE_STATE,
     trace: "on-first-retry",
   },
   webServer: {

@@ -13,12 +13,11 @@ const viewports = [
 test.describe("landing visual QA", () => {
   test.skip(!process.env.LANDING_VISUAL_QA, "Run with LANDING_VISUAL_QA=1 to capture QA artifacts.");
 
-  test("captures the requested responsive views", async ({ browser }, testInfo) => {
-    test.setTimeout(120_000);
-    const screenshotDir = process.env.QA_SCREENSHOT_DIR ?? testInfo.outputPath("screenshots");
-    await mkdir(screenshotDir, { recursive: true });
-
-    for (const viewport of viewports) {
+  for (const viewport of viewports) {
+    test("captures the " + viewport.name + " responsive view", async ({ browser }, testInfo) => {
+      test.setTimeout(65_000);
+      const screenshotDir = process.env.QA_SCREENSHOT_DIR ?? testInfo.outputPath("screenshots");
+      await mkdir(screenshotDir, { recursive: true });
       const page = await browser.newPage({ viewport });
       const browserMessages: string[] = [];
       page.on("console", (message) => {
@@ -64,8 +63,8 @@ test.describe("landing visual QA", () => {
         fullPage: true,
       });
       await page.close();
-    }
-  });
+    });
+  }
 
   test("reveals the hero in sequence without layout shift", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -232,12 +231,13 @@ test.describe("landing visual QA", () => {
     await page.close();
   });
 
-  test("reveals the final split composition and removes its secondary CTA", async ({ page }) => {
+  test("reveals the final split composition with the privacy and account-deletion links", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
     const section = page.locator("#about");
-    await expect(section.locator("a")).toHaveCount(1);
+    await expect(section.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy-policy.html");
+  await expect(section.getByRole("link", { name: "Request account deletion" })).toHaveAttribute("href", "/delete-account.html");
     await expect(page.getByRole("link", { name: "View Demo" })).toHaveCount(0);
     await expect(section.locator("img").locator("..")).toHaveCSS("opacity", "0");
 

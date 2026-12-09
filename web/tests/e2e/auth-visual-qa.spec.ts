@@ -21,14 +21,12 @@ const modes = [
 test.describe("auth visual QA", () => {
   test.skip(!process.env.AUTH_VISUAL_QA, "Run with AUTH_VISUAL_QA=1 to capture auth artifacts.");
 
-  test("captures login and register in one desktop viewport without overlap", async ({
-    browser,
-  }, testInfo) => {
-    const screenshotDir = process.env.QA_SCREENSHOT_DIR ?? testInfo.outputPath("screenshots");
-    await mkdir(screenshotDir, { recursive: true });
+  for (const viewport of desktopViewports) {
+    for (const mode of modes) {
+      test("captures " + mode.name + " without overlap at " + viewport.name, async ({ browser }, testInfo) => {
+        const screenshotDir = process.env.QA_SCREENSHOT_DIR ?? testInfo.outputPath("screenshots");
+        await mkdir(screenshotDir, { recursive: true });
 
-    for (const viewport of desktopViewports) {
-      for (const mode of modes) {
         const page = await browser.newPage({ viewport });
         const browserMessages: string[] = [];
         page.on("console", (message) => {
@@ -74,9 +72,9 @@ test.describe("auth visual QA", () => {
           fullPage: true,
         });
         await page.close();
-      }
+      });
     }
-  });
+  }
 
   test("keeps the mobile form usable", async ({ browser }, testInfo) => {
     const screenshotDir = process.env.QA_SCREENSHOT_DIR ?? testInfo.outputPath("screenshots");

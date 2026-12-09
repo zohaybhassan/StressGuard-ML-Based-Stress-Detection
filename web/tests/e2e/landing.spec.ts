@@ -51,8 +51,9 @@ test("landing page presents the approved product story and responsive controls",
   await expect(page.getByRole("heading", { name: "Build healthier habits" })).toBeVisible();
   await expect(page.locator("svg.recharts-surface")).toHaveCount(4);
   await expect(page.locator("#health-preview article")).toHaveCount(4);
-  await expect(page.getByRole("heading", { name: "Start Your Wellness Journey Today" })).toBeVisible();
-  await expect(page.locator("#about a")).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "Wellness, made clearer." })).toBeVisible();
+  await expect(page.locator("#about").getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy-policy.html");
+  await expect(page.locator("#about").getByRole("link", { name: "Request account deletion" })).toHaveAttribute("href", "/delete-account.html");
   await expect(page.getByRole("link", { name: "View Demo" })).toHaveCount(0);
 
   const monthButton = page.getByRole("button", { name: "Month" });
@@ -117,7 +118,7 @@ test("landing page presents the approved product story and responsive controls",
   }
 
   if (viewport && viewport.width <= 800) {
-    await page.getByLabel("Open navigation").click();
+    await page.getByLabel("Menu", { exact: true }).click();
     await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeVisible();
   }
 

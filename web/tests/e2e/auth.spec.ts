@@ -37,38 +37,33 @@ test("forgot-password state keeps account discovery feedback generic", async ({ 
   await expect(page.getByText("Enter a valid email address.")).toBeVisible();
 });
 
-test("authenticated visitors leave the auth page when a safe session fixture is supplied", async ({
-  page,
-}) => {
-  test.skip(
-    !process.env.E2E_AUTH_STORAGE_STATE,
-    "Provide E2E_AUTH_STORAGE_STATE for an authenticated Supabase integration run.",
-  );
-
-  await page.goto("/auth");
-  await expect(page).toHaveURL((url) => url.pathname === "/dashboard");
-});
-
-test("signing out removes protected access for the next browser user", async ({ browser }) => {
-  test.skip(
-    !process.env.E2E_AUTH_STORAGE_STATE,
-    "Provide E2E_AUTH_STORAGE_STATE for an authenticated Supabase integration run.",
-  );
-
-  const context = await browser.newContext({
-    storageState: process.env.E2E_AUTH_STORAGE_STATE,
+test.describe("authenticated browser session", () => {
+  test.use({
+    storageState: process.env.E2E_AUTH_STORAGE_STATE ?? { cookies: [], origins: [] },
   });
-  const page = await context.newPage();
 
-  await page.goto("/dashboard");
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page).toHaveURL(
-    (url) => url.pathname === "/auth" && url.searchParams.get("status") === "signed-out",
-  );
+  test.beforeEach(() => {
+    test.skip(
+      !process.env.E2E_AUTH_STORAGE_STATE,
+      "Provide E2E_AUTH_STORAGE_STATE for an authenticated Supabase integration run.",
+    );
+  });
 
-  await page.goto("/dashboard");
-  await expect(page).toHaveURL(
-    (url) => url.pathname === "/auth" && url.searchParams.get("reason") === "session",
-  );
-  await context.close();
+  test("authenticated visitors leave the auth page when a safe session fixture is supplied", async ({ page }) => {
+    await page.goto("/auth");
+    await expect(page).toHaveURL((url) => url.pathname === "/dashboard");
+  });
+
+  test("signing out removes protected access for the next browser user", async ({ page }) => {
+    await page.goto("/dashboard");
+    await page.getByRole("button", { name: "Log out", exact: true }).click();
+    await expect(page).toHaveURL(
+      (url) => url.pathname === "/auth" && url.searchParams.get("status") === "signed-out",
+    );
+
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL(
+      (url) => url.pathname === "/auth" && url.searchParams.get("reason") === "session",
+    );
+  });
 });
