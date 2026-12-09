@@ -5,6 +5,7 @@ import {
   Pulse,
   WarningCircle,
 } from "@phosphor-icons/react/dist/ssr";
+import { getStressPercentage } from "@/lib/dashboard/metrics";
 import type { DashboardSnapshot } from "@/lib/dashboard/types";
 import { formatDateTime, formatStressLabel } from "./format";
 import styles from "./dashboard.module.css";
@@ -29,6 +30,12 @@ function SectionError({ message }: { message: string }) {
 export function StressOverview({ snapshot, timeZone }: StressOverviewProps) {
   const predictionFailed = snapshot.failedSections.includes("latest-prediction");
   const prediction = snapshot.latestPrediction;
+  const percentage = prediction ? getStressPercentage(prediction.probabilities) : null;
+  const classCount = prediction?.probabilities?.length ?? 0;
+  const classIndex = prediction?.class_index;
+  const severity = percentage === null || classIndex === undefined ? "unknown"
+    : classIndex >= classCount - 1 ? "high"
+    : classIndex === 0 ? "low" : "moderate";
 
   return (
     <section aria-labelledby="latest-stress-heading" className={styles.overviewGrid}>
@@ -37,7 +44,7 @@ export function StressOverview({ snapshot, timeZone }: StressOverviewProps) {
           <div>
             <p className={styles.cardEyebrow}>Latest synchronized result</p>
             <h2 id="latest-stress-heading" className={styles.cardTitle}>
-              Stress overview
+              Current stress
             </h2>
           </div>
           <span className={styles.heroIcon} aria-hidden="true">
@@ -49,10 +56,22 @@ export function StressOverview({ snapshot, timeZone }: StressOverviewProps) {
           <SectionError message="Your latest prediction could not be retrieved. Try refreshing shortly." />
         ) : prediction ? (
           <>
-            <div className={styles.stressResult}>
-              <div>
-                <span className={styles.resultLabel}>Current status</span>
-                <strong>{formatStressLabel(prediction.label)}</strong>
+            <div className={styles.stressResult} data-severity={severity}>
+              <svg className={styles.stressArc} viewBox="0 -4 160 140" aria-hidden="true">
+                <path d="M 25 121 A 72 72 0 1 1 135 121" />
+                {percentage !== null && percentage > 0 && (
+                  <path
+                    d="M 25 121 A 72 72 0 1 1 135 121"
+                    pathLength="100"
+                    strokeDasharray={`${percentage} 100`}
+                  />
+                )}
+              </svg>
+              <div className={styles.stressReading}>
+                <strong aria-label={percentage === null ? "Stress percentage unavailable" : undefined}>
+                  {percentage === null ? "—" : `${percentage}%`}
+                </strong>
+                <span>{formatCurrentStressLabel(prediction.label)}</span>
               </div>
             </div>
 
@@ -101,6 +120,17 @@ export function StressOverview({ snapshot, timeZone }: StressOverviewProps) {
       </div>
     </section>
   );
+}
+
+function formatCurrentStressLabel(label: string) {
+  switch (label.toLowerCase()) {
+    case "relaxed_low_stress": return "Relaxed";
+    case "normal":
+    case "not_stressed": return "Normal";
+    case "stressed_high":
+    case "stressed": return "High stress";
+    default: return formatStressLabel(label);
+  }
 }
 
 type VitalCardProps = {

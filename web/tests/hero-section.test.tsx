@@ -13,7 +13,7 @@ describe("HeroSection", () => {
     expect(screen.queryByRole("link", { name: /get started/i })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /get it on play store/i })).toHaveAttribute(
       "href",
-      "https://play.google.com/store/search?q=StressGuard&c=apps",
+      "https://play.google.com/store/apps/details?id=app.stressguard.mobile",
     );
     expect(screen.queryByRole("link", { name: /view demo/i })).not.toBeInTheDocument();
     expect(screen.getByText("Ethan Carter")).toBeInTheDocument();

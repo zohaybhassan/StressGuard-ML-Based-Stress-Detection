@@ -57,7 +57,7 @@ function RecentAlerts({
     <section className={styles.panel} aria-labelledby="recent-alerts-heading">
       <div className={styles.panelHeader}>
         <div>
-          <p className={styles.cardEyebrow}>Mobile notifications</p>
+          <p className={styles.cardEyebrow}>Synced Android alerts</p>
           <h2 id="recent-alerts-heading" className={styles.cardTitle}>
             Recent alerts
           </h2>
@@ -66,6 +66,11 @@ function RecentAlerts({
           <Bell size={23} weight="duotone" />
         </span>
       </div>
+
+      <p className={styles.alertPolicyNote}>
+        Android records an alert when at least three of the last five readings indicate high
+        stress and alerts are neither muted nor in cooldown.
+      </p>
 
       {failed ? (
         <PanelError>Your alert history could not be retrieved.</PanelError>
@@ -91,7 +96,7 @@ function RecentAlerts({
         </ul>
       )}
 
-      <Link className={styles.panelLink} href="/history">
+      <Link className={styles.panelLink} href="/history?tab=alerts&records=alerts">
         View alert history
       </Link>
     </section>

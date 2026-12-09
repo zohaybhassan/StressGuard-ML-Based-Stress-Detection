@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { BrowserTimeZone } from "@/components/dashboard/browser-time-zone";
 import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
+import { DashboardRefresh } from "@/components/dashboard/dashboard-refresh";
 import { DashboardLoadingState } from "@/components/dashboard/dashboard-loading";
 import { getDashboardSnapshot } from "@/lib/dashboard/repository";
 import {
@@ -59,6 +60,7 @@ export default async function DashboardPage() {
     return (
       <>
         <BrowserTimeZone />
+        <DashboardRefresh />
         <DashboardOverview
           snapshot={result.snapshot}
           now={now}

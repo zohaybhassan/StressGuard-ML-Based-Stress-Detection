@@ -35,7 +35,7 @@ test.describe("authenticated dashboard", () => {
     await page.goto("/dashboard");
 
     await expect(page.getByRole("heading", { name: /good (morning|afternoon|evening)/i })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Stress overview" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Current stress" })).toBeVisible();
     await expect(page.getByText("Your wearable works through the mobile app")).toBeVisible();
 
     const bodyWidth = await page.locator("body").evaluate((element) => element.scrollWidth);

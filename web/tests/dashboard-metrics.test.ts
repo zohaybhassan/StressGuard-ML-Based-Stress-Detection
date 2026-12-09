@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   FRESHNESS_THRESHOLD_MINUTES,
   classifyReadingFreshness,
+  getStressPercentage,
   getWorkoutAverageHeartRate,
   getWorkoutDurationMs,
   getWorkoutStepCount,
@@ -33,6 +34,22 @@ function workout(overrides: Partial<Workout> = {}): Workout {
     ...overrides,
   };
 }
+
+describe("getStressPercentage", () => {
+  it.each([
+    [[0.65, 0.35], 38],
+    [[0, 1], 90],
+    [[0.1, 0.6, 0.3], 58],
+    [[0.84375, 0.15625], 23],
+  ])("matches the Android gauge for %j", (probabilities, expected) => {
+    expect(getStressPercentage(probabilities)).toBe(expected);
+  });
+
+  it("leaves the gauge unavailable when a prediction has no usable probabilities", () => {
+    expect(getStressPercentage([])).toBeNull();
+    expect(getStressPercentage([0.6, Number.NaN])).toBeNull();
+  });
+});
 
 describe("classifyReadingFreshness", () => {
   it("uses a ten-minute freshness window", () => {

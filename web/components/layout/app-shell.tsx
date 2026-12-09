@@ -31,15 +31,19 @@ type AppShellProps = {
   displayName: string | null;
 };
 
-function ReloadNotice({ mobile = false }: { mobile?: boolean }) {
+function ReloadNotice({ mobile = false, automatic }: { mobile?: boolean; automatic: boolean }) {
   return (
     <div className={`${styles.reloadCard} ${mobile ? styles.mobileReload : styles.sidebarReload}`} role="note" tabIndex={0}>
       <span className={styles.reloadIcon} aria-hidden="true">
         <ArrowClockwise size={15} weight="bold" />
       </span>
       <div>
-        <strong>Updates on reload</strong>
-        <p>New app readings appear here when you reload this page.</p>
+        <strong>{automatic ? "Auto-refresh on" : "Updates on reload"}</strong>
+        <p>
+          {automatic
+            ? "This dashboard checks for synced readings and alerts every minute while visible."
+            : "New app readings appear here when you reload this page."}
+        </p>
       </div>
     </div>
   );
@@ -89,7 +93,7 @@ export function AppShell({ children, email, displayName }: AppShellProps) {
             );
           })}
         </nav>
-        <ReloadNotice />
+        <ReloadNotice automatic={pathname === "/dashboard"} />
       </aside>
 
       <div className={styles.contentColumn}>
@@ -122,7 +126,7 @@ export function AppShell({ children, email, displayName }: AppShellProps) {
             <SignOutButton />
           </div>
         </header>
-        <ReloadNotice mobile />
+        <ReloadNotice mobile automatic={pathname === "/dashboard"} />
         <main className={styles.main}>{children}</main>
       </div>
 

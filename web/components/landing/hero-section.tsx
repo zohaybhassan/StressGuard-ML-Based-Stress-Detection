@@ -84,7 +84,7 @@ export function HeroSection() {
           <div className={styles.heroActions} data-hero-reveal="actions">
             <Link
               className={"button-secondary " + styles.playStoreCta}
-              href="https://play.google.com/store/search?q=StressGuard&c=apps"
+              href="https://play.google.com/store/apps/details?id=app.stressguard.mobile"
               target="_blank"
               rel="noreferrer"
             >

@@ -143,6 +143,8 @@
     <string name="alerts_muted_until">Alerts muted until %1$s</string>
     <string name="alerts_resumed">Stress alerts resumed</string>
     <string name="open_notification_settings">Android notification settings</string>
+    <string name="alert_notifications_enabled">Android stress notifications are enabled.</string>
+    <string name="alert_notifications_blocked">Android is blocking stress notifications. Check the app and Stress alerts category in Android notification settings.</string>
     <string name="workout_mode_started_until">Workout mode active until %1$s</string>
     <string name="workout_mode_ended">Workout saved</string>
 
