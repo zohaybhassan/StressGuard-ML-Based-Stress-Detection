@@ -2,7 +2,8 @@
 param()
 
 $ErrorActionPreference = 'Stop'
-$packageName = 'com.example.stressguard'
+$packageName = 'app.stressguard.mobile'
+$namespace = 'com.example.stressguard'
 $actionName = 'com.example.stressguard.debug.SHOW_HIGH_STRESS_ALERT'
 
 function Find-Adb {
@@ -96,13 +97,13 @@ $phoneResult = Run-Adb -Arguments @(
     '-s', $phoneSerial,
     'shell', 'am', 'broadcast',
     '-a', $actionName,
-    '-n', "$packageName/.DebugStressAlertReceiver"
+    '-n', "$packageName/$namespace.DebugStressAlertReceiver"
 )
 $watchResult = Run-Adb -Arguments @(
     '-s', $watchSerial,
     'shell', 'am', 'broadcast',
     '-a', $actionName,
-    '-n', "$packageName/.presentation.DebugStressAlertReceiver"
+    '-n', "$packageName/$namespace.presentation.DebugStressAlertReceiver"
 )
 
 if (($phoneResult -join "`n") -notmatch 'Broadcast completed' -or
