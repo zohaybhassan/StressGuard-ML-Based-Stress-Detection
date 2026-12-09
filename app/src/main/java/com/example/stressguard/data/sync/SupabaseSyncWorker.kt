@@ -11,6 +11,7 @@ import com.example.stressguard.data.SupabaseConfig
 import com.example.stressguard.data.SupabaseProvider
 import com.example.stressguard.data.local.StressGuardDatabase
 import io.github.jan.supabase.postgrest.from
+import kotlinx.coroutines.CancellationException
 
 /**
  * Uploads local history to Supabase, per plan §15.
@@ -21,8 +22,7 @@ import io.github.jan.supabase.postgrest.from
  * make an alert slower, because nothing here is between a reading and an alert.
  *
  * The upload is idempotent. Each table has a `unique (user_id, <event time>)` constraint and the
- * worker upserts against it, so a retry that re-sends rows the server already accepted is ignored
- * rather than duplicated — plan §15's "confirm duplicate records are not created after retry".
+ * worker upserts against it, so retrying a row cannot duplicate it.
  *
  * Rows are marked synced only after the upsert returns. A crash midway therefore re-sends rather
  * than loses, which the unique constraint makes harmless.
@@ -55,30 +55,30 @@ class SupabaseSyncWorker(
         // Authentication can finish before routing has cleared the prior user's local records.
         if (SessionManager.getLastUserId(applicationContext) != userId) return Result.retry()
 
-        return try {
-            val predictions = syncPredictions(database, userId)
-            val latency = syncLatency(database, userId)
-            val alerts = syncAlerts(database, userId)
-            val checklists = syncChecklist(database, userId)
-            val feedback = syncFeedback(database, userId)
-            val workouts = syncWorkouts(database, userId)
-
-            val total = predictions + latency + alerts + checklists + feedback + workouts
-            if (total > 0) {
-                Log.i(
-                    TAG,
-                    "synced $predictions predictions, $latency latency, $alerts alerts, " +
-                        "$checklists checklists, $feedback feedback labels, $workouts workouts"
-                )
+        // Each table owns its retry state. A failed upload must not block other queued data.
+        var needsRetry = false
+        suspend fun upload(table: String, sync: suspend () -> Int) {
+            try {
+                val count = sync()
+                if (count > 0) Log.i(TAG, "synced $count rows to $table")
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                needsRetry = true
+                Log.w(TAG, "sync failed for $table; rows stay queued (${error.javaClass.simpleName})")
             }
-            SyncState(applicationContext).recordSuccess(System.currentTimeMillis())
-            Result.success()
-        } catch (error: Exception) {
-            // Network down, Supabase unavailable, token expired. All transient; WorkManager backs
-            // off and retries, and the rows are still marked unsynced so nothing is lost.
-            Log.w(TAG, "sync failed; rows stay queued for retry", error)
-            Result.retry()
         }
+
+        upload("stress_predictions") { syncPredictions(database, userId) }
+        upload("alert_events") { syncAlerts(database, userId) }
+        upload("latency_metrics") { syncLatency(database, userId) }
+        upload("health_checklists") { syncChecklist(database, userId) }
+        upload("stress_feedback") { syncFeedback(database, userId) }
+        upload("workout_sessions") { syncWorkouts(database, userId) }
+
+        if (needsRetry) return Result.retry()
+        SyncState(applicationContext).recordSuccess(System.currentTimeMillis())
+        return Result.success()
     }
 
     private suspend fun syncPredictions(database: StressGuardDatabase, userId: String): Int {
@@ -119,10 +119,12 @@ class SupabaseSyncWorker(
         SupabaseProvider.client.from("alert_events")
             .upsert(pending.map { AlertEventRow.from(it, userId) }) {
                 onConflict = "user_id,fired_at"
-                ignoreDuplicates = true
             }
 
-        dao.markSynced(pending.map { it.id })
+        // If a check-in dismissed the alert during the request, leave its new state queued.
+        for ((dismissed, alerts) in pending.groupBy { it.dismissed }) {
+            dao.markSynced(alerts.map { it.id }, dismissed)
+        }
         return pending.size
     }
 

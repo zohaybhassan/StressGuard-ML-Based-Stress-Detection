@@ -294,14 +294,14 @@ interface AlertEventDao {
     @Query("SELECT COUNT(*) FROM alert_events WHERE firedAtEpochMs >= :sinceEpochMs")
     suspend fun countSince(sinceEpochMs: Long): Int
 
-    @Query("UPDATE alert_events SET dismissed = 1 WHERE id = :id")
+    @Query("UPDATE alert_events SET dismissed = 1, synced = 0 WHERE id = :id AND dismissed = 0")
     suspend fun markDismissed(id: Long)
 
     @Query("SELECT * FROM alert_events WHERE synced = 0 ORDER BY firedAtEpochMs ASC LIMIT :limit")
     suspend fun unsynced(limit: Int = 500): List<AlertEventEntity>
 
-    @Query("UPDATE alert_events SET synced = 1 WHERE id IN (:ids)")
-    suspend fun markSynced(ids: List<Long>)
+    @Query("UPDATE alert_events SET synced = 1 WHERE id IN (:ids) AND dismissed = :dismissed")
+    suspend fun markSynced(ids: List<Long>, dismissed: Boolean)
 
     @Query("DELETE FROM alert_events WHERE firedAtEpochMs < :cutoffEpochMs AND synced = 1")
     suspend fun deleteSyncedOlderThan(cutoffEpochMs: Long): Int

@@ -57,4 +57,41 @@ describe("DashboardOverview", () => {
     expect(screen.getByText("Your alert history could not be retrieved.")).toBeInTheDocument();
     expect(screen.getByText("No workouts synchronized")).toBeInTheDocument();
   });
+
+  it("shows the Android stress percentage while keeping readings and alerts separate", () => {
+    render(
+      <DashboardOverview
+        snapshot={emptySnapshot({
+          latestPrediction: {
+            id: 1,
+            user_id: "test-user",
+            recorded_at: "2026-10-02T11:55:00.000Z",
+            label: "not_stressed",
+            class_index: 0,
+            confidence: 0.65,
+            probabilities: [0.65, 0.35],
+            model_version: "test-model",
+            heart_rate: 76,
+            daily_steps: 2800,
+            activity_level: 5100,
+            sleep_hours: 7.1,
+            out_of_training_range: false,
+            created_at: "2026-10-02T11:56:00.000Z",
+          },
+          freshness: "fresh",
+        })}
+        now={new Date("2026-10-02T12:00:00.000Z")}
+        timeZone="UTC"
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Current stress" })).toBeInTheDocument();
+    expect(screen.getByText("38%")).toBeInTheDocument();
+    expect(screen.getByText("Normal")).toBeInTheDocument();
+    expect(screen.getByText("No alerts recorded")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View alert history" })).toHaveAttribute(
+      "href",
+      "/history?tab=alerts&records=alerts",
+    );
+  });
 });

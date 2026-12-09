@@ -85,6 +85,13 @@
                 android:layout_marginTop="@dimen/space_lg"
                 android:text="@string/resume_alerts" />
 
+            <TextView
+                android:id="@+id/tvNotificationStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:textAppearance="@style/TextAppearance.StressGuard.Body" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnNotificationSettings"
                 style="@style/Widget.StressGuard.Button.Text"

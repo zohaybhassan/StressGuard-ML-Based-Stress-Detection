@@ -5,6 +5,7 @@ import android.os.SystemClock
 import android.util.Log
 import com.example.stressguard.transport.WearMessageCodec
 import com.example.stressguard.transport.WearPeerVerifier
+import com.example.stressguard.data.AlertDecision
 import com.example.stressguard.data.PipelineResult
 import com.example.stressguard.data.SensorReading
 import com.example.stressguard.data.StressPipeline
@@ -78,6 +79,9 @@ class VitalReceiverService : WearableListenerService() {
         // would cancel the inference partway through. Blocking here keeps the service alive for
         // the roughly 50-100 ms the pass takes.
         val result = runBlocking { StressPipeline.get(applicationContext).process(reading) }
+        if (result is PipelineResult.Predicted && result.decision is AlertDecision.Fire) {
+            SyncScheduler.syncNow(applicationContext)
+        }
         when (result) {
             is PipelineResult.Predicted -> Log.d(
                 TAG,

@@ -20,6 +20,22 @@ export type TodaySummary = {
   latestRecordedAt: string | null;
 };
 
+/** Matches Android StressDisplay.score, including its Float arithmetic before rounding. */
+export function getStressPercentage(probabilities: readonly number[]): number | null {
+  if (!Array.isArray(probabilities) || probabilities.length < 2) return null;
+
+  const step = Math.fround(80 / (probabilities.length - 1));
+  let weightedScore = 0;
+  for (const [index, probability] of probabilities.entries()) {
+    if (!Number.isFinite(probability) || probability < 0 || probability > 1) return null;
+
+    const anchor = Math.fround(10 + Math.fround(step * index));
+    weightedScore += Math.fround(Math.fround(probability) * anchor);
+  }
+
+  return Math.min(100, Math.max(0, Math.round(weightedScore)));
+}
+
 export function classifyReadingFreshness(
   recordedAt: string | null | undefined,
   now: Date,

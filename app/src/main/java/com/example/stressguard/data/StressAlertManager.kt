@@ -108,7 +108,11 @@ class StressAlertManager(
             }.getOrNull()
         } else null
 
-        vibrate()
+        try {
+            vibrate()
+        } catch (error: RuntimeException) {
+            Log.w(TAG, "could not vibrate for the alert", error)
+        }
         notify(decision.reason, feedbackId)
         return decision
     }
@@ -149,6 +153,10 @@ class StressAlertManager(
         }
 
         createChannel()
+        if (!notificationsEnabled(context)) {
+            Log.d(TAG, "app notifications or the stress alert channel are disabled")
+            return
+        }
 
         val openIntent = feedbackId?.let { AlertFeedbackActivity.intent(context, it) }
             ?: Intent(context, HomeDashboardActivity::class.java)
@@ -216,8 +224,14 @@ class StressAlertManager(
 
     companion object {
         const val TAG = "STRESS_ALERT"
-        private const val CHANNEL_ID = "stress_alerts"
+        const val CHANNEL_ID = "stress_alerts"
         private const val NOTIFICATION_ID = 1001
+
+        fun notificationsEnabled(context: Context): Boolean {
+            if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+            val manager = context.getSystemService(NotificationManager::class.java)
+            return manager?.getNotificationChannel(CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
+        }
 
         /** Distinct from the content intent's request code, or the two PendingIntents collide. */
         private const val REQUEST_TALK = 1

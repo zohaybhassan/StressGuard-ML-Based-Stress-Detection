@@ -181,26 +181,57 @@
 }
 
 .stressResult {
-  flex: 1 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.9rem 0 1.1rem;
-}
-
-.stressResult > div:first-child {
+  --stress-accent: var(--dash-brand-on-light);
+  position: relative;
   display: grid;
+  place-items: center;
+  width: min(100%, 12rem);
+  margin: auto;
+  padding: 0.8rem 0;
+}
+
+.stressResult[data-severity="moderate"] {
+  --stress-accent: #ffe086;
+}
+
+.stressResult[data-severity="high"] {
+  --stress-accent: #ffb0a9;
+}
+
+.stressArc {
+  width: 100%;
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 9;
+}
+
+.stressArc path:first-child {
+  stroke: var(--dash-mint-border);
+}
+
+.stressArc path:nth-child(2) {
+  stroke: var(--stress-accent);
+}
+
+.stressReading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
   gap: 0.35rem;
+  text-align: center;
 }
 
-.resultLabel {
-  color: var(--dash-card-secondary);
-  font-size: 0.82rem;
-  font-weight: 600;
+.stressReading span {
+  color: var(--stress-accent);
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-.stressResult > div:first-child strong {
+.stressReading strong {
   color: var(--protected-card-primary-fg);
   font-size: clamp(2rem, 4vw, 3.35rem);
   font-weight: 670;
@@ -505,6 +536,13 @@
 .workoutIcon {
   color: var(--color-status-heart);
   background: var(--color-status-heart-soft);
+}
+
+.alertPolicyNote {
+  margin: 0.75rem 0;
+  color: var(--dash-card-secondary);
+  font-size: 0.8rem;
+  line-height: 1.45;
 }
 
 .alertList {
@@ -902,11 +940,6 @@
 
   .stressCard {
     min-height: 20rem;
-  }
-
-  .stressResult {
-    align-items: flex-start;
-    flex-direction: column;
   }
 
   .summaryNumbers,

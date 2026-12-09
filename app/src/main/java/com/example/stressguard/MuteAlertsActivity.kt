@@ -7,6 +7,8 @@ import android.provider.Settings
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationManagerCompat
+import com.example.stressguard.data.StressAlertManager
 import com.example.stressguard.ui.fitSystemBars
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
@@ -32,14 +34,28 @@ class MuteAlertsActivity : AppCompatActivity() {
             finish()
         }
         findViewById<MaterialButton>(R.id.btnNotificationSettings).setOnClickListener {
-            startActivity(
+            val channel = getSystemService(NotificationManager::class.java)
+                ?.getNotificationChannel(StressAlertManager.CHANNEL_ID)
+            val appNotificationsEnabled = NotificationManagerCompat.from(this).areNotificationsEnabled()
+            val intent = if (appNotificationsEnabled && channel?.importance == NotificationManager.IMPORTANCE_NONE) {
+                Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_CHANNEL_ID, StressAlertManager.CHANNEL_ID)
+            } else {
                 Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-            )
+            }
+            startActivity(intent.putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
         }
 
-        renderCurrentMute()
         fitSystemBars(top = findViewById(R.id.muteRoot))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        renderCurrentMute()
+        findViewById<TextView>(R.id.tvNotificationStatus).setText(
+            if (StressAlertManager.notificationsEnabled(this)) R.string.alert_notifications_enabled
+            else R.string.alert_notifications_blocked
+        )
     }
 
     private fun bind(buttonId: Int, durationMs: Long) {
@@ -57,9 +73,10 @@ class MuteAlertsActivity : AppCompatActivity() {
     private fun renderCurrentMute() {
         val until = SessionManager.getAlertsMutedUntil(this)
         val status = findViewById<TextView>(R.id.tvMuteStatus)
-        if (until <= System.currentTimeMillis()) {
+        val muted = until > System.currentTimeMillis()
+        findViewById<MaterialButton>(R.id.btnResumeAlerts).isEnabled = muted
+        if (!muted) {
             status.setText(R.string.alerts_active)
-            findViewById<MaterialButton>(R.id.btnResumeAlerts).isEnabled = false
             return
         }
         val time = Instant.ofEpochMilli(until).atZone(ZoneId.systemDefault())
