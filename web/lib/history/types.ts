@@ -28,13 +28,11 @@ export type PredictionHistoryItem = {
   id: number;
   occurredAt: string;
   label: string;
-  classIndex: number;
-  confidence: number;
+  stressPercentage: number | null;
   heartRate: number;
   sleepHours: number;
   activityLevel: number;
   dailySteps: number;
-  modelVersion: string;
   outOfTrainingRange: boolean;
 };
 
@@ -45,7 +43,6 @@ export type AlertHistoryItem = {
   reason: string;
   highCountInWindow: number;
   windowSize: number;
-  modelVersion: string;
   dismissed: boolean;
 };
 
@@ -57,15 +54,13 @@ export type FeedbackHistoryItem = {
   predictionRecordedAt: string;
   promptSource: "high_stress_alert" | "periodic_check_in";
   predictedLabel: string;
-  predictedClassIndex: number;
-  confidence: number;
+  stressPercentage: number | null;
   confirmedStressed: boolean;
   severity: number | null;
   heartRate: number;
   dailySteps: number;
   activityLevel: number;
   sleepHours: number;
-  modelVersion: string;
   outOfTrainingRange: boolean;
 };
 

@@ -14,6 +14,7 @@ import {
   formatHistoryDateTime,
   formatHistoryDuration,
   formatHistoryLabel,
+  formatHistoryStressPercentage,
 } from "./format";
 import styles from "./history.module.css";
 
@@ -32,7 +33,7 @@ function itemStatus(item: HistoryItem) {
 
 function itemContext(item: HistoryItem) {
   if (item.kind === "prediction") {
-    return `${Math.round(item.confidence * 100)}% confidence`;
+    return formatHistoryStressPercentage(item.stressPercentage);
   }
   if (item.kind === "alert") return item.reason;
   if (item.kind === "feedback") {
@@ -98,7 +99,7 @@ export function HistoryTable({
       },
       {
         id: "context",
-        header: "Context",
+        header: tab === "predictions" ? "Stress percentage" : "Context",
         cell: ({ row }) => itemContext(row.original),
       },
       {
@@ -174,7 +175,10 @@ export function HistoryTable({
             <time dateTime={item.occurredAt}>
               {formatHistoryDateTime(item.occurredAt, timeZone)}
             </time>
-            <p>{itemContext(item)}</p>
+            <p>
+              {item.kind === "prediction" && <span>Stress percentage </span>}
+              {itemContext(item)}
+            </p>
             <span>{itemMetrics(item)}</span>
             <button type="button" onClick={() => openDetail(item)}>
               <Eye size={17} aria-hidden="true" />
