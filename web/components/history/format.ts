@@ -27,3 +27,7 @@ export function formatHistoryDuration(milliseconds: number | null) {
   const minutes = totalMinutes % 60;
   return hours > 0 ? `${hours} hr ${minutes} min` : `${minutes} min`;
 }
+
+export function formatHistoryStressPercentage(percentage: number | null) {
+  return percentage === null ? "Not available" : `${percentage}%`;
+}

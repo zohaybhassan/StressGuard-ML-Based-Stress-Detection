@@ -22,6 +22,6 @@ describe("protected account menu", () => {
     expect(within(menu).getByText("member@example.com")).toBeInTheDocument();
     expect(within(menu).getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/settings");
     expect(screen.queryByText("Android connected")).not.toBeInTheDocument();
-    expect(screen.getAllByText("New app readings appear here when you reload this page.")).toHaveLength(2);
+    expect(screen.getAllByText("This dashboard checks for synced readings and alerts every minute while visible.")).toHaveLength(2);
   });
 });

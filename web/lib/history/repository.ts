@@ -3,6 +3,7 @@ import "server-only";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getZonedDateRangeBounds } from "@/lib/dashboard/time-zone";
 import {
+  getStressPercentage,
   getWorkoutAverageHeartRate,
   getWorkoutDurationMs,
   getWorkoutStepCount,
@@ -22,9 +23,21 @@ import {
 type HistoryClient = NonNullable<
   Awaited<ReturnType<typeof createSupabaseServerClient>>
 >;
-type PredictionRow = Database["public"]["Tables"]["stress_predictions"]["Row"];
-type AlertRow = Database["public"]["Tables"]["alert_events"]["Row"];
-type FeedbackRow = Database["public"]["Tables"]["stress_feedback"]["Row"];
+type PredictionRow = Pick<
+  Database["public"]["Tables"]["stress_predictions"]["Row"],
+  "id" | "recorded_at" | "label" | "probabilities" | "heart_rate" | "daily_steps" |
+  "activity_level" | "sleep_hours" | "out_of_training_range"
+>;
+type AlertRow = Pick<
+  Database["public"]["Tables"]["alert_events"]["Row"],
+  "id" | "fired_at" | "reason" | "high_count_in_window" | "window_size" | "dismissed"
+>;
+type FeedbackRow = Pick<
+  Database["public"]["Tables"]["stress_feedback"]["Row"],
+  "id" | "prompt_source" | "alert_fired_at" | "prediction_recorded_at" | "responded_at" |
+  "predicted_label" | "probabilities" | "heart_rate" | "daily_steps" | "activity_level" |
+  "sleep_hours" | "out_of_training_range" | "confirmed_stressed" | "severity"
+>;
 type WorkoutRow = Database["public"]["Tables"]["workout_sessions"]["Row"];
 
 function predictionItem(row: PredictionRow): PredictionHistoryItem {
@@ -33,13 +46,11 @@ function predictionItem(row: PredictionRow): PredictionHistoryItem {
     id: row.id,
     occurredAt: row.recorded_at,
     label: row.label,
-    classIndex: row.class_index,
-    confidence: row.confidence,
+    stressPercentage: getStressPercentage(row.probabilities),
     heartRate: row.heart_rate,
     sleepHours: row.sleep_hours,
     activityLevel: row.activity_level,
     dailySteps: row.daily_steps,
-    modelVersion: row.model_version,
     outOfTrainingRange: row.out_of_training_range,
   };
 }
@@ -52,7 +63,6 @@ function alertItem(row: AlertRow): AlertHistoryItem {
     reason: row.reason,
     highCountInWindow: row.high_count_in_window,
     windowSize: row.window_size,
-    modelVersion: row.model_version,
     dismissed: row.dismissed,
   };
 }
@@ -66,15 +76,13 @@ function feedbackItem(row: FeedbackRow): FeedbackHistoryItem {
     predictionRecordedAt: row.prediction_recorded_at,
     promptSource: row.prompt_source,
     predictedLabel: row.predicted_label,
-    predictedClassIndex: row.predicted_class_index,
-    confidence: row.confidence,
+    stressPercentage: getStressPercentage(row.probabilities),
     confirmedStressed: row.confirmed_stressed,
     severity: row.severity,
     heartRate: row.heart_rate,
     dailySteps: row.daily_steps,
     activityLevel: row.activity_level,
     sleepHours: row.sleep_hours,
-    modelVersion: row.model_version,
     outOfTrainingRange: row.out_of_training_range,
   };
 }
@@ -107,7 +115,7 @@ async function getPredictionPage(
   let query = client
     .from("stress_predictions")
     .select(
-      "id,user_id,recorded_at,label,class_index,confidence,probabilities,model_version,heart_rate,daily_steps,activity_level,sleep_hours,out_of_training_range,created_at",
+      "id,recorded_at,label,probabilities,heart_rate,daily_steps,activity_level,sleep_hours,out_of_training_range",
       { count: "exact" },
     )
     .eq("user_id", userId);
@@ -126,7 +134,7 @@ async function getPredictionPage(
     .range(offset, offset + HISTORY_PAGE_SIZE - 1);
 
   if (error) throw new Error("Prediction history query failed");
-  return { items: (data as PredictionRow[]).map(predictionItem), total: count ?? 0 };
+  return { items: data.map(predictionItem), total: count ?? 0 };
 }
 
 async function getAlertTimelinePage(
@@ -144,7 +152,7 @@ async function getAlertTimelinePage(
   let alertsQuery = client
     .from("alert_events")
     .select(
-      "id,user_id,fired_at,reason,high_count_in_window,window_size,model_version,dismissed,created_at",
+      "id,fired_at,reason,high_count_in_window,window_size,dismissed",
       { count: "exact" },
     )
     .eq("user_id", userId);
@@ -157,7 +165,7 @@ async function getAlertTimelinePage(
   let feedbackQuery = client
     .from("stress_feedback")
     .select(
-      "id,user_id,prompt_source,alert_fired_at,prediction_recorded_at,responded_at,predicted_label,predicted_class_index,confidence,probabilities,model_version,heart_rate,daily_steps,activity_level,sleep_hours,out_of_training_range,profile_age,profile_gender,profile_occupation,profile_bmi,confirmed_stressed,severity,created_at",
+      "id,prompt_source,alert_fired_at,prediction_recorded_at,responded_at,predicted_label,probabilities,heart_rate,daily_steps,activity_level,sleep_hours,out_of_training_range,confirmed_stressed,severity",
       { count: "exact" },
     )
     .eq("user_id", userId);
@@ -181,8 +189,8 @@ async function getAlertTimelinePage(
   }
 
   const merged: HistoryItem[] = [
-    ...(alertsResult.data as AlertRow[]).map(alertItem),
-    ...(feedbackResult.data as FeedbackRow[]).map(feedbackItem),
+    ...alertsResult.data.map(alertItem),
+    ...feedbackResult.data.map(feedbackItem),
   ].sort(
     (left, right) =>
       new Date(right.occurredAt).getTime() - new Date(left.occurredAt).getTime(),
