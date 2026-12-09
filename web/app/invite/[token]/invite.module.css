@@ -1,6 +1,24 @@
-.page { min-height: 100vh; padding: 1.2rem; color: var(--color-text); background: radial-gradient(circle at 80% 0%, var(--color-brand-soft), transparent 35%), var(--color-canvas); }
+.page {
+  /* Keep the public invitation in the brand's dark palette in either OS theme. */
+  color-scheme: dark;
+  --color-canvas: var(--surface-dark);
+  --color-surface: var(--surface-dark-raised);
+  --color-border: var(--surface-dark-border);
+  --color-text: var(--surface-dark-foreground);
+  --color-text-secondary: var(--surface-dark-muted);
+  --color-text-tertiary: var(--surface-dark-muted);
+  --color-brand-strong: var(--color-brand-on-dark);
+  --color-brand-deep: #79e4cd;
+  --color-brand-soft: #133f38;
+  --color-brand-softer: var(--surface-dark);
+  min-height: 100dvh;
+  padding: 1.2rem;
+  color: var(--color-text);
+  background: radial-gradient(circle at 80% 0%, var(--color-brand-soft), transparent 35%), var(--color-canvas);
+}
 .wrap { max-width: 66rem; margin: 0 auto; }
 .header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.header > a:first-child { color: var(--color-brand-on-dark); }
 .header > a:last-child, .quietLink { color: var(--color-brand-strong); font-size: 0.9rem; font-weight: 700; text-decoration: none; }
 .header > a:last-child:hover, .quietLink:hover { text-decoration: underline; text-underline-offset: 0.2rem; }
 .card { display: grid; justify-items: start; gap: 1rem; max-width: 42rem; margin: clamp(3rem, 10vh, 7rem) auto 2rem; padding: clamp(1.5rem, 5vw, 3rem); border: 1px solid var(--color-border); border-radius: 1.5rem; background: var(--color-surface); box-shadow: 0 1.5rem 4rem #073e3812; }
@@ -13,7 +31,7 @@
 .details svg { flex: 0 0 auto; color: var(--color-brand-strong); }
 .details strong { color: var(--color-text); }
 .note { margin: 0; color: var(--color-text-tertiary); font-size: 0.8rem; line-height: 1.5; }
-.button { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 3rem; padding: 0.7rem 1rem; border: 0; border-radius: 0.7rem; color: #fff; background: var(--color-brand-strong); font: inherit; font-size: 0.9rem; font-weight: 750; text-decoration: none; cursor: pointer; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 3rem; padding: 0.7rem 1rem; border: 0; border-radius: 0.7rem; color: var(--color-brand-highlight-foreground); background: var(--color-brand-strong); font: inherit; font-size: 0.9rem; font-weight: 750; text-decoration: none; cursor: pointer; }
 .button:hover { background: var(--color-brand-deep); }
 .actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.75rem; width: 100%; }
 .actions form { display: flex; }
