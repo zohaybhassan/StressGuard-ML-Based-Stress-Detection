@@ -8,6 +8,7 @@ import {
   formatHistoryDateTime,
   formatHistoryDuration,
   formatHistoryLabel,
+  formatHistoryStressPercentage,
 } from "./format";
 import styles from "./history.module.css";
 
@@ -18,16 +19,11 @@ function detailRows(item: HistoryItem, timeZone: string): DetailRow[] {
     return [
       { label: "Recorded", value: formatHistoryDateTime(item.occurredAt, timeZone) },
       { label: "Stress result", value: formatHistoryLabel(item.label) },
-      { label: "Confidence", value: `${Math.round(item.confidence * 100)}%` },
+      { label: "Stress percentage", value: formatHistoryStressPercentage(item.stressPercentage) },
       { label: "Heart rate", value: `${Math.round(item.heartRate)} bpm` },
       { label: "Sleep input", value: `${item.sleepHours.toFixed(1)} hr` },
-      { label: "Activity input", value: item.activityLevel.toLocaleString("en-US") },
-      { label: "Steps snapshot", value: item.dailySteps.toLocaleString("en-US") },
-      { label: "Model version", value: item.modelVersion },
-      {
-        label: "Input range",
-        value: item.outOfTrainingRange ? "Outside training range" : "Within training range",
-      },
+      { label: "Model step input", value: item.activityLevel.toLocaleString("en-US") },
+      { label: "Steps since midnight", value: item.dailySteps.toLocaleString("en-US") },
     ];
   }
 
@@ -37,7 +33,6 @@ function detailRows(item: HistoryItem, timeZone: string): DetailRow[] {
       { label: "Status", value: item.dismissed ? "Dismissed" : "Recorded" },
       { label: "Reason", value: item.reason },
       { label: "Window", value: `${item.highCountInWindow} of ${item.windowSize} high readings` },
-      { label: "Model version", value: item.modelVersion },
     ];
   }
 
@@ -48,14 +43,13 @@ function detailRows(item: HistoryItem, timeZone: string): DetailRow[] {
       { label: "Alert coordinate", value: formatHistoryDateTime(item.alertFiredAt, timeZone) },
       { label: "Prediction time", value: formatHistoryDateTime(item.predictionRecordedAt, timeZone) },
       { label: "Predicted result", value: formatHistoryLabel(item.predictedLabel) },
-      { label: "Confidence", value: `${Math.round(item.confidence * 100)}%` },
+      { label: "Stress percentage", value: formatHistoryStressPercentage(item.stressPercentage) },
       { label: "User response", value: item.confirmedStressed ? "Stress confirmed" : "Stress not confirmed" },
       { label: "Severity", value: item.severity === null ? "Not applicable" : `${item.severity} of 10` },
       { label: "Heart rate", value: `${Math.round(item.heartRate)} bpm` },
       { label: "Sleep input", value: `${item.sleepHours.toFixed(1)} hr` },
-      { label: "Activity input", value: item.activityLevel.toLocaleString("en-US") },
-      { label: "Steps snapshot", value: item.dailySteps.toLocaleString("en-US") },
-      { label: "Model version", value: item.modelVersion },
+      { label: "Model step input", value: item.activityLevel.toLocaleString("en-US") },
+      { label: "Steps since midnight", value: item.dailySteps.toLocaleString("en-US") },
     ];
   }
 
@@ -113,6 +107,7 @@ export function HistoryDetailDialog({
 
   if (!item) return null;
   const rows = detailRows(item, timeZone);
+  const snapshot = item.kind === "prediction" || item.kind === "feedback" ? item : null;
 
   return (
     <dialog
@@ -130,12 +125,20 @@ export function HistoryDetailDialog({
       <div>
         <header>
           <div>
-            <p>History detail</p>
+            <p>{snapshot ? "Measurement snapshot" : "History detail"}</p>
             <h2 id="history-detail-title">{formatHistoryLabel(item.kind)}</h2>
           </div>
-          <button type="button" onClick={close} aria-label="Close history detail">
-            <X size={20} aria-hidden="true" />
-          </button>
+          <div className={styles.detailHeaderActions}>
+            {snapshot && (
+              <div className={styles.inputRangeBadge} data-outside={snapshot.outOfTrainingRange}>
+                <span>Input range</span>
+                <strong>{snapshot.outOfTrainingRange ? "Outside training range" : "Within training range"}</strong>
+              </div>
+            )}
+            <button type="button" onClick={close} aria-label="Close history detail">
+              <X size={20} aria-hidden="true" />
+            </button>
+          </div>
         </header>
         <dl>
           {rows.map((row) => (

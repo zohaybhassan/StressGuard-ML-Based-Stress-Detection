@@ -62,10 +62,14 @@
 .detailDialog { position: fixed; inset: 0; width: min(38rem,calc(100vw - 2rem)); max-width: calc(100vw - 2rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; overflow-y: auto; color: var(--color-text); border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-surface); box-shadow: var(--shadow-panel); }
 .detailDialog::backdrop { background: rgb(10 39 32 / .45); backdrop-filter: blur(3px); }
 .detailDialog > div { padding: 1.2rem; }
-.detailDialog header { display: flex; align-items: flex-start; justify-content: space-between; padding-bottom: .9rem; border-bottom: 1px solid var(--color-border); }
+.detailDialog header { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; padding-bottom: .9rem; border-bottom: 1px solid var(--color-border); }
+.detailHeaderActions { display: flex; align-items: flex-start; gap: .5rem; }
+.inputRangeBadge { display: grid; gap: .13rem; padding: .35rem .52rem; color: var(--color-brand-strong); font-size: .74rem; border-radius: .55rem; background: var(--color-brand-softer); }
+.inputRangeBadge span { font-size: .65rem; }
+.inputRangeBadge[data-outside="true"] { color: var(--color-warning); background: var(--color-warning-soft); }
 .detailDialog header p { margin: 0 0 .2rem; color: var(--color-brand-strong); font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .detailDialog h2 { margin: 0; font-size: 1.2rem; text-transform: capitalize; }
-.detailDialog header button { display: grid; width: 2rem; height: 2rem; place-items: center; color: var(--color-text-secondary); border: 1px solid var(--color-border); border-radius: .55rem; background: transparent; cursor: pointer; }
+.detailDialog header button { display: grid; flex: 0 0 auto; width: 2rem; height: 2rem; place-items: center; color: var(--color-text-secondary); border: 1px solid var(--color-border); border-radius: .55rem; background: transparent; cursor: pointer; }
 .detailDialog dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; margin: 1rem 0; }
 .detailDialog dl > div { padding: .72rem; border-radius: .65rem; background: var(--color-surface-muted); }
 .detailDialog dt { color: var(--color-text-secondary); font-size: .59rem; font-weight: 650; }
